@@ -1,0 +1,132 @@
+{
+  "solvers": [
+    {
+      "name": "geomsolver",
+      "title": "geomsolver",
+      "url": "https://github.com/bmander/geomsolver",
+      "license": "MIT",
+      "backend": "Rust",
+      "frontend": "Solvent, Rust",
+      "used_by": [
+        "geomsolver"
+      ],
+      "build": [
+        "cargo",
+        "build",
+        "-q",
+        "--release",
+        "--locked",
+        "--manifest-path",
+        "solvers/geomsolver/Cargo.toml"
+      ],
+      "command": [
+        "solvers/geomsolver/target/release/gcsbench-geomsolver"
+      ],
+      "source": "solvers/geomsolver/cases/{category}/{name_snake}.sv"
+    },
+    {
+      "name": "planegcs",
+      "title": "PlaneGCS",
+      "url": "https://github.com/FreeCAD/FreeCAD/tree/main/src/Mod/Sketcher/App/planegcs",
+      "license": "LGPL-2.1-or-later",
+      "backend": "C++, in WebAssembly",
+      "frontend": "JavaScript",
+      "used_by": [
+        "FreeCAD",
+        "SALOME",
+        "SindriCAD",
+        "FundaCAD",
+        "extrudo",
+        "Kerno",
+        "Loböle",
+        "MCL Web Client",
+        "Open Poly"
+      ],
+      "build": [
+        "npm",
+        "ci",
+        "--no-audit",
+        "--no-fund",
+        "--prefix",
+        "solvers/planegcs"
+      ],
+      "command": [
+        "node",
+        "solvers/planegcs/run.js"
+      ],
+      "source": "solvers/planegcs/cases/{category}/{name}.js",
+      "refuses": {
+        "space": "a solver of plane sketches: it has no geometry in space",
+        "assembly": "a solver of plane sketches: it has no rigid parts"
+      }
+    },
+    {
+      "name": "solvespace",
+      "title": "SolveSpace",
+      "url": "https://solvespace.com/library.pl",
+      "license": "GPL-3.0-or-later",
+      "backend": "C++",
+      "frontend": "C++",
+      "used_by": [
+        "SolveSpace",
+        "Dune 3D",
+        "Pliable"
+      ],
+      "build": [
+        "python3",
+        "solvers/solvespace/build.py"
+      ],
+      "command": [
+        "solvers/solvespace/bin/run"
+      ],
+      "source": "solvers/solvespace/cases/{category}/{name_snake}.cpp"
+    },
+    {
+      "name": "ondsel",
+      "title": "OndselSolver",
+      "url": "https://github.com/Ondsel-Development/OndselSolver",
+      "license": "LGPL-2.1-or-later",
+      "backend": "C++",
+      "frontend": "Python (pyondsel)",
+      "used_by": [
+        "FreeCAD"
+      ],
+      "build": [
+        "solvers/ondsel/build.sh"
+      ],
+      "command": [
+        "solvers/ondsel/.venv/bin/python",
+        "solvers/ondsel/run.py"
+      ],
+      "source": "solvers/ondsel/cases/{category}/{name_snake}.py"
+    },
+    {
+      "name": "ezpz",
+      "title": "ezpz",
+      "url": "https://github.com/KittyCAD/ezpz",
+      "license": "MIT",
+      "backend": "Rust",
+      "frontend": "Rust",
+      "used_by": [
+        "Zoo Design Studio"
+      ],
+      "build": [
+        "cargo",
+        "build",
+        "-q",
+        "--release",
+        "--locked",
+        "--manifest-path",
+        "solvers/ezpz/Cargo.toml"
+      ],
+      "command": [
+        "solvers/ezpz/target/release/gcsbench-ezpz"
+      ],
+      "source": "solvers/ezpz/src/{category}/{name_snake}.rs",
+      "refuses": {
+        "space": "a solver of plane sketches: it has no geometry in space",
+        "assembly": "a solver of plane sketches: it has no rigid parts"
+      }
+    }
+  ]
+}

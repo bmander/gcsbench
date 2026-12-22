@@ -1,0 +1,6 @@
+"plane/four-bar" = "no signed angle: the crank's pin is put in place"
+"plane/peaucellier" = "no signed angle: the crank's pin is put in place"
+"assembly/block-in-a-corner" = "no rigid part: a workplane whose normal is free"
+"assembly/slider-crank" = "no rigid part and no driven joint: free workplanes, and one put at the angle"
+"assembly/universal-joint" = "no rigid part and no driven joint: free workplanes, and one put at the angle"
+"assembly/lamp-dragged" = "no rigid part: free workplanes, and points off them held square to them"

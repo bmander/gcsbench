@@ -1,0 +1,6 @@
+"plane/triangle-from-sides" = "no points: each distance is a rigid bar, pinned at its ends"
+"plane/truss-edited" = "no points: each distance is a rigid bar, pinned at its ends"
+"plane/two-bar-arm-dragged" = "no drag in pyondsel: the tip is pinned to the pointer"
+"space/common-perpendicular" = "no points or lines: a carriage on each line, and one axis through their pins"
+"space/tetrahedron-from-edges" = "no points: each distance is a rigid bar, on a ball at each end"
+"assembly/lamp-dragged" = "no drag in pyondsel: the bulb is held to the pointer by a ball joint"

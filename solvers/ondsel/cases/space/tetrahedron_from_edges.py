@@ -1,0 +1,17 @@
+def mechanism(m, numbers):
+    AB, AC, BC = m.bar("A", "B"), m.bar("A", "C"), m.bar("B", "C")
+    AP, BP, CP = m.bar("A", "P"), m.bar("B", "P"), m.bar("C", "P")
+    m.joint("fixed", m.mark(None), m.mark(AB))
+    m.joint("spherical", m.mark(None), m.mark(AC))
+    m.joint("spherical", m.mark(AB, (8, 0, 0)), m.mark(BC))
+    m.joint("spherical", m.mark(AC, (6, 0, 0)), m.mark(BC, (10, 0, 0)))
+    # the plane, then the point in it
+    m.joint("point_in_plane", m.mark(None), m.mark(BC, (10, 0, 0)))
+    m.joint("spherical", m.mark(None), m.mark(AP))
+    m.joint("spherical", m.mark(AB, (8, 0, 0)), m.mark(BP))
+    m.joint("spherical", m.mark(AC, (6, 0, 0)), m.mark(CP))
+    m.joint("spherical", m.mark(AP, (7, 0, 0)), m.mark(BP, (9, 0, 0)))
+    m.joint("spherical", m.mark(AP, (7, 0, 0)), m.mark(CP, (7, 0, 0)))
+    m.show("B", BP)
+    m.show("C", CP)
+    m.show("P", AP, (7, 0, 0))

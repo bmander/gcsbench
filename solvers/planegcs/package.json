@@ -1,0 +1,6 @@
+{
+  "name": "gcsbench-planegcs",
+  "private": true,
+  "type": "module",
+  "dependencies": { "@salusoft89/planegcs": "1.3.0" }
+}

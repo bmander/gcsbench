@@ -1,0 +1,9 @@
+[package]
+name = "gcsbench-geomsolver"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+gcs-core = { git = "https://github.com/bmander/geomsolver", rev = "a7476d0293f9165296109498e655bad5ca87bdb9" }
+serde_json = "1"

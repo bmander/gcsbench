@@ -1,0 +1,101 @@
+//! What the cases share: the named variables, and the constraints of one frame.
+use ezpz::datatypes::inputs::{DatumCircle, DatumDistance, DatumLineSegment, DatumPoint};
+use ezpz::{Config, Constraint, ConstraintRequest, Id, IdGenerator, solve, solve_analysis};
+use serde_json::{Value, json};
+use std::collections::BTreeMap;
+
+pub struct Sketch {
+    /// This frame's numbers.
+    pub sent: Value,
+    start: Value,
+    ids: BTreeMap<String, Vec<Id>>,
+    guesses: Vec<(Id, f64)>,
+    requests: Vec<ConstraintRequest>,
+}
+
+impl Sketch {
+    pub fn new(start: &Value) -> Self {
+        let (mut next, mut ids, mut guesses) = (IdGenerator::default(), BTreeMap::new(), vec![]);
+        for (name, at) in start.as_object().expect("the start") {
+            for value in at.as_array().expect("numbers") {
+                let id = next.next_id();
+                ids.entry(name.clone()).or_insert_with(Vec::new).push(id);
+                guesses.push((id, value.as_f64().expect("a number")));
+            }
+        }
+        Self { sent: Value::Null, start: start.clone(), ids, guesses, requests: vec![] }
+    }
+
+    pub fn number(&self, name: &str) -> f64 {
+        self.sent[name].as_f64().expect("a number sent")
+    }
+
+    pub fn point(&self, name: &str) -> DatumPoint {
+        DatumPoint::new_xy(self.ids[name][0], self.ids[name][1])
+    }
+
+    /// The point, held where it started.
+    pub fn fixed(&mut self, name: &str) -> DatumPoint {
+        let (p, at) = (self.point(name), self.start[name].clone());
+        let at = [0, 1].map(|i| at[i].as_f64().expect("a number"));
+        self.state(Constraint::Fixed(p.id_x(), at[0]));
+        self.state(Constraint::Fixed(p.id_y(), at[1]));
+        p
+    }
+
+    pub fn circle(&self, center: DatumPoint, radius: &str) -> DatumCircle {
+        DatumCircle { center, radius: DatumDistance::new(self.ids[radius][0]) }
+    }
+
+    pub fn state(&mut self, constraint: Constraint) {
+        self.requests.push(ConstraintRequest::highest_priority(constraint));
+    }
+
+    /// A constraint met only if the others can be with it.
+    pub fn wish(&mut self, constraint: Constraint) {
+        self.requests.push(ConstraintRequest::new(constraint, 1));
+    }
+
+    pub fn distance(&mut self, a: DatumPoint, b: DatumPoint, d: f64) {
+        self.state(Constraint::Distance(a, b, d));
+    }
+
+    pub fn solve(&mut self) -> Value {
+        let requests = std::mem::take(&mut self.requests);
+        match solve(&requests, self.guesses.clone(), Config::default()) {
+            Ok(found) if found.is_satisfied() && found.converged() => {
+                for (guess, value) in self.guesses.iter_mut().zip(found.final_values()) {
+                    guess.1 = *value;
+                }
+                let at: serde_json::Map<_, _> = self.ids.iter().map(|(name, ids)| {
+                    let values: Vec<f64> = ids.iter().map(|id| self.guesses[*id as usize].1).collect();
+                    (name.clone(), json!(values))
+                }).collect();
+                json!({"status": "ok", "at": at})
+            }
+            Ok(found) => json!({"status": "unsolved", "reason":
+                format!("converged: {}, unsatisfied: {}", found.converged(), found.unsatisfied().len())}),
+            Err(failure) => json!({"status": "unsolved", "reason": failure.error().to_string()}),
+        }
+    }
+
+    /// ezpz says which variables are free, not how many freedoms they share, and which constraints
+    /// are not met, not which say what others do.
+    pub fn diagnose(&mut self) -> Value {
+        let requests = std::mem::take(&mut self.requests);
+        match solve_analysis(&requests, self.guesses.clone(), Config::default()) {
+            Ok(found) => {
+                let mut said = json!({"status": "ok", "conflict": found.outcome.is_unsatisfied()});
+                if !found.analysis.is_underconstrained() {
+                    said["freedoms"] = json!(0);
+                }
+                said
+            }
+            Err(failure) => json!({"status": "unsolved", "reason": failure.error().to_string()}),
+        }
+    }
+}
+
+pub fn line(a: DatumPoint, b: DatumPoint) -> DatumLineSegment {
+    DatumLineSegment::new(a, b)
+}

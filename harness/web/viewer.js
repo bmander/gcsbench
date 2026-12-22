@@ -1,0 +1,325 @@
+// A case page's viewer: a solver's answer played over the true one, frame by frame, and a strip for each
+// solver of how far every frame is from the answer.
+//
+// What is drawn comes from the case's scene (site.py): `truth[k]` and a solver's `frames[k - 1].at` say
+// where each named thing stands, as a list of numbers: one a number, two a point of the plane, three a
+// point in space, seven a part. Frame 0 is the start. A plane figure is drawn as one in space seen
+// square on, so there is one viewer for all three categories.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Line2 } from 'three/addons/lines/Line2.js';
+import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+
+const $ = (id) => document.getElementById(id);
+const box = $('viewer');
+const scene = await (await fetch(box.dataset.scene)).json();
+const flat = Object.values(scene.start).every((v) => v.length < 3);
+const last = scene.truth.length - 1;
+const state = { solver: null, frame: last };
+
+// ---- the stage
+
+const dark = matchMedia('(prefers-color-scheme: dark)');
+const ink = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+// a part's colour, by its place in the case: three hues a reader of any colour vision can tell apart
+const PARTS = () => (dark.matches ? ['#338ced', '#e76624', '#00a888'] : ['#257de0', '#f47230', '#00b894']);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(devicePixelRatio);
+box.append(renderer.domElement);
+const world = new THREE.Scene();
+world.add(new THREE.HemisphereLight('#ffffff', '#9a9aa5', 2.4));
+const sun = new THREE.DirectionalLight('#ffffff', 1.6);
+world.add(sun);
+const drawn = new THREE.Group();
+world.add(drawn);
+
+const bounds = new THREE.Box3();
+for (const at of [...scene.truth, ...scene.path]) reach(at);
+const middle = bounds.getCenter(new THREE.Vector3());
+const radius = Math.max(bounds.getSize(new THREE.Vector3()).length() / 2, scene.size / 10);
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -20 * radius, 20 * radius);
+camera.up.set(0, 0, 1);
+if (flat) camera.up.set(0, 1, 0);
+camera.position.copy(middle).add(flat ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1.1, -1.9, 1).normalize());
+camera.position.sub(middle).multiplyScalar(4 * radius).add(middle);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(middle);
+controls.enableRotate = !flat;
+controls.update();
+if (flat) controls.mouseButtons.LEFT = THREE.MOUSE.PAN;
+if (flat) controls.touches.ONE = THREE.TOUCH.PAN;
+controls.addEventListener('change', render);
+
+function reach(at) {
+  for (const [name, v] of Object.entries(at)) {
+    if (v.length === 1) continue;
+    if (v.length < 7) bounds.expandByPoint(place(v));
+    else for (const p of corners(name)) bounds.expandByPoint(p.applyMatrix4(pose(v)));
+  }
+}
+
+function corners(part) {
+  return scene.parts[part].flatMap(({ box: b, cylinder: c }) => {
+    if (c) return [c.slice(0, 3), c.slice(3, 6)].map((p) => new THREE.Vector3(...p));
+    return [0, 1, 2, 3, 4, 5, 6, 7].map((i) => new THREE.Vector3(b[i & 1 ? 3 : 0], b[i & 2 ? 4 : 1], b[i & 4 ? 5 : 2]));
+  });
+}
+
+function place(v) {
+  return new THREE.Vector3(v[0], v[1], v[2] ?? 0);
+}
+
+function pose([x, y, z, qw, qx, qy, qz]) {
+  const turn = new THREE.Quaternion(qx, qy, qz, qw).normalize();
+  return new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), turn, new THREE.Vector3(1, 1, 1));
+}
+
+function resize() {
+  const { clientWidth: w, clientHeight: h } = box;
+  renderer.setSize(w, h);
+  const half = 1.12 * Math.max(flat ? bounds.getSize(new THREE.Vector3()).y / 2 : radius * 0.8,
+    (flat ? bounds.getSize(new THREE.Vector3()).x / 2 : radius) * h / w);
+  Object.assign(camera, { left: -half * w / h, right: half * w / h, top: half, bottom: -half });
+  camera.updateProjectionMatrix();
+  draw();
+}
+
+// ---- drawing one frame
+
+let labels = [];
+
+function draw() {
+  drawn.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+  drawn.clear();
+  labels = [];
+  const { frame } = state;
+  const truth = scene.truth[frame];
+  const answer = frame ? answers()[frame - 1]?.at : truth;
+  for (const f of scene.draw.floor ?? []) floor(f);
+  for (const tracer of scene.draw.trace ?? []) {
+    if (scene.path.length) polyline(scene.path.map((at) => traced(at, tracer)), '--muted', 1, 0.8);
+    const run = answers().slice(0, frame).map((f) => f.at && traced(f.at, tracer));
+    if (frame) polyline([traced(scene.truth[0], tracer), ...run.filter(Boolean)], '--accent', 1.5, 0.7);
+  }
+  if (scene.task !== 'diagnose') figure(truth, true);
+  if (answer) {
+    figure(answer, false);
+    // where it strayed: from each thing to where it should be
+    for (const name of Object.keys(truth)) {
+      if (truth[name].length === 1) continue;
+      const [is, should] = [place(answer[name]), place(truth[name])];
+      if (is.distanceTo(should) > scene.near * scene.size) polyline([is, should], '--m-failed', 2, 1);
+    }
+  }
+  if (scene.pointer && frame) ring(traced(truth, scene.pointer));
+  say();
+  render();
+}
+
+function figure(at, ghost) {
+  const tone = ghost ? '--muted' : '--accent';
+  const [width, opacity] = ghost ? [5, 0.3] : [2.5, 1];
+  for (const [a, b] of scene.draw.lines ?? []) polyline([place(at[a]), place(at[b])], tone, width, opacity);
+  for (const [c, r] of scene.draw.circles ?? []) {
+    const o = place(at[c]);
+    polyline(Array.from({ length: 97 }, (_, i) => new THREE.Vector3(
+      o.x + at[r][0] * Math.cos(i * Math.PI / 48), o.y + at[r][0] * Math.sin(i * Math.PI / 48), o.z)), tone, width, opacity);
+  }
+  Object.entries(at).forEach(([name, v], i) => {
+    if (v.length === 7) return solid(name, v, PARTS()[i % 3], ghost);
+    if (v.length === 1) return;
+    if (!ghost) {
+      dot(place(v), tone);
+      labels.push([name, place(v)]);
+    }
+  });
+}
+
+function solid(name, v, colour, ghost) {
+  const part = new THREE.Group();
+  for (const { box: b, cylinder: c } of scene.parts[name]) {
+    let geometry;
+    if (b) {
+      geometry = new THREE.BoxGeometry(b[3] - b[0], b[4] - b[1], b[5] - b[2]);
+      geometry.translate((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2);
+    } else {
+      const [from, to] = [new THREE.Vector3(...c.slice(0, 3)), new THREE.Vector3(...c.slice(3, 6))];
+      const way = to.clone().sub(from);
+      geometry = new THREE.CylinderGeometry(c[6], c[6], way.length(), 40);
+      geometry.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), way.normalize()));
+      geometry.translate(...from.add(to).multiplyScalar(0.5).toArray());
+    }
+    if (!ghost) part.add(new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ color: colour })));
+    const edges = new THREE.EdgesGeometry(geometry, 30);
+    const line = new THREE.LineBasicMaterial({ color: ghost ? ink('--muted') : ink('--fg'), transparent: true, opacity: ghost ? 0.8 : 0.35 });
+    part.add(new THREE.LineSegments(edges, line));
+  }
+  part.applyMatrix4(pose(v));
+  drawn.add(part);
+}
+
+function polyline(points, tone, width, opacity) {
+  if (points.length < 2) return;
+  const geometry = new LineGeometry();
+  geometry.setPositions(points.flatMap((p) => p.toArray()));
+  const material = new LineMaterial({ color: ink(tone), linewidth: width, transparent: opacity < 1, opacity, depthTest: !flat });
+  material.resolution.set(box.clientWidth, box.clientHeight);
+  const line = new Line2(geometry, material);
+  line.renderOrder = drawn.children.length; // drawn in turn, since a plane figure has no depth
+  drawn.add(line);
+}
+
+function dot(p, tone) {
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius / 65, 20, 14), new THREE.MeshBasicMaterial({ color: ink(tone), depthTest: !flat }));
+  mesh.position.copy(p);
+  mesh.renderOrder = 1000;
+  drawn.add(mesh);
+}
+
+function ring(p) {
+  polyline(Array.from({ length: 33 }, (_, i) => p.clone().add(new THREE.Vector3(
+    Math.cos(i * Math.PI / 16), Math.sin(i * Math.PI / 16), 0).multiplyScalar(radius / 22))), '--fg', 1.5, 1);
+}
+
+function floor([ox, oy, oz, ux, uy, uz, vx, vy, vz]) {
+  const [o, u, v] = [new THREE.Vector3(ox, oy, oz), new THREE.Vector3(ux, uy, uz), new THREE.Vector3(vx, vy, vz)];
+  const square = [o, o.clone().add(u), o.clone().add(u).add(v), o.clone().add(v)];
+  const geometry = new THREE.BufferGeometry().setFromPoints([0, 1, 2, 0, 2, 3].map((i) => square[i]));
+  drawn.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
+    color: ink('--muted'), transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false })));
+  polyline([...square, o], '--muted', 1, 0.5);
+}
+
+/** The point a trace follows: a named point, or `[part, x, y, z]` of a part. */
+function traced(at, tracer) {
+  if (typeof tracer === 'string') return place(at[tracer]);
+  const [part, ...p] = tracer;
+  return new THREE.Vector3(...p).applyMatrix4(pose(at[part]));
+}
+
+function render() {
+  sun.position.copy(camera.position).sub(controls.target);
+  renderer.render(world, camera);
+  const { clientWidth: w, clientHeight: h } = box;
+  $('labels').replaceChildren(...labels.map(([name, p]) => {
+    const span = document.createElement('span');
+    const q = p.clone().project(camera);
+    span.textContent = name;
+    span.style.transform = `translate(${(q.x + 1) * w / 2 + 8}px, ${(1 - q.y) * h / 2 - 22}px)`;
+    return span;
+  }));
+}
+
+// ---- what is shown: a solver and a frame
+
+function answers() {
+  return scene.solvers[state.solver]?.frames ?? [];
+}
+
+function say() {
+  const { title, outcome } = scene.solvers[state.solver] ?? {};
+  const now = answers()[state.frame - 1];
+  let words = title ?? '';
+  if (scene.task === 'diagnose') words = 'as drawn, before any solve';
+  else if (!state.frame) words = 'the start';
+  else if (!answers().length) words += `: ${outcome}. The true answer is in grey`;
+  else if (!now) words += ': no answer for this frame';
+  else words += `: ${now.outcome}${now.stray === undefined ? '' : `, ${now.stray.toExponential(1)} from the answer`}`;
+  $('readout').textContent = words;
+  const sent = Object.entries(scene.sent[state.frame - 1] ?? {}).slice(0, 2)
+    .map(([k, v]) => `${k} = ${v.toFixed(2)}`).join(', ');
+  $('frame').textContent = state.frame ? `${state.frame} of ${last}${sent && `: ${sent}`}` : 'start';
+  $('time').value = state.frame;
+  for (const strip of document.querySelectorAll('.strip')) {
+    strip.setAttribute('aria-current', strip.dataset.solver === state.solver);
+    strip.querySelector('.now').setAttribute('x', (state.frame - 1) * 10);
+    strip.querySelector('.now').style.display = state.frame ? '' : 'none';
+  }
+}
+
+function show(solver, frame = state.frame) {
+  Object.assign(state, { solver, frame });
+  for (const el of document.querySelectorAll('section.entry')) el.hidden = el.dataset.solver !== solver;
+  for (const el of document.querySelectorAll('tr[data-solver]')) el.setAttribute('aria-current', el.dataset.solver === solver);
+  draw();
+}
+
+// ---- the strips: a bar a frame, as tall as the frame is far from the answer, from 1e-12 to all of it
+
+const height = (stray) => Math.min(40, Math.max(2, 40 * (12 + Math.log10(Math.max(stray, 1e-12))) / 12));
+
+function strips() {
+  const failed = ['jumped', 'wrong', 'crashed', 'timeout'];
+  const rows = Object.entries(scene.solvers).filter(([, s]) => s.frames.length);
+  if (last < 2 || !rows.length) return;
+  const wide = last * 10;
+  const near = 42 - height(scene.near);
+  $('strips').innerHTML = `<p class=legend>How far each frame is from the answer, over the case's size, from 10⁻¹² at the
+    foot to 1 at the top. The dashed line is how near counts as the answer. A frame with no answer is a full bar.</p>`
+    + rows.map(([name, s]) => `<div class=strip data-solver='${name}'><b>${s.title}</b>
+      <svg viewBox='0 0 ${wide} 44' preserveAspectRatio=none role=img aria-label='${s.title}, ${s.outcome}'>
+      <rect class=now y=0 width=10 height=44></rect><line class=base x1=0 x2=${wide} y1=42.5 y2=42.5></line>
+      ${s.frames.map((f, i) => {
+    const tall = f.stray === undefined ? 40 : height(f.stray);
+    const group = failed.includes(f.outcome) ? 'failed' : f.outcome;
+    return `<rect class=${group} x=${i * 10 + 1} width=8 y=${42 - tall} height=${tall}></rect>`;
+  }).join('')}<line class=near x1=0 x2=${wide} y1=${near} y2=${near} vector-effect=non-scaling-stroke></line></svg></div>`).join('')
+    + '<div class=tip hidden></div>';
+  const tip = $('strips').querySelector('.tip');
+  for (const strip of document.querySelectorAll('.strip')) {
+    const svg = strip.querySelector('svg');
+    const under = (e) => {
+      const r = svg.getBoundingClientRect();
+      return Math.min(last, Math.max(1, Math.ceil((e.clientX - r.left) / r.width * last)));
+    };
+    strip.addEventListener('click', (e) => { stop(); show(strip.dataset.solver, under(e)); });
+    svg.addEventListener('pointermove', (e) => {
+      const f = scene.solvers[strip.dataset.solver].frames[under(e) - 1];
+      tip.hidden = !f;
+      if (!f) return;
+      const head = document.createElement('b');
+      head.textContent = `Frame ${under(e)}: ${f.outcome}`;
+      tip.replaceChildren(head, [f.stray !== undefined && `${f.stray.toExponential(1)} from the answer`,
+        f.miss !== undefined && `worst condition off by ${f.miss.toExponential(1)}`,
+        f.seconds !== undefined && `${(f.seconds * 1e3).toPrecision(3)} ms`].filter(Boolean).join(', '));
+      tip.style.left = `${Math.min(e.clientX + 12, innerWidth - 300)}px`;
+      tip.style.top = `${e.clientY + 14}px`;
+    });
+    svg.addEventListener('pointerleave', () => { tip.hidden = true; });
+  }
+}
+
+// ---- the controls
+
+let timer = null;
+
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  $('play').textContent = 'Play';
+}
+
+$('play').addEventListener('click', () => {
+  if (timer) return stop();
+  $('play').textContent = 'Pause';
+  timer = setInterval(() => show(state.solver, (state.frame + 1) % (last + 1)), last > 1 ? 4000 / last : 900);
+});
+$('time').max = last;
+$('time').addEventListener('input', (e) => { stop(); show(state.solver, +e.target.value); });
+$('controls').hidden = last < 1;
+for (const row of document.querySelectorAll('tr[data-solver]')) {
+  row.querySelector('button').addEventListener('click', () => {
+    history.replaceState(null, '', `#${row.dataset.solver}`);
+    show(row.dataset.solver);
+  });
+}
+dark.addEventListener('change', draw);
+
+strips();
+const asked = location.hash.slice(1);
+const first = Object.keys(scene.solvers).find((s) => scene.solvers[s].frames.length) ?? Object.keys(scene.solvers)[0];
+state.frame = last > 1 ? Math.max(1, Math.round(last / 6)) : last;
+show(scene.solvers[asked] ? asked : first);
+new ResizeObserver(resize).observe(box);

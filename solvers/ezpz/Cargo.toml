@@ -1,0 +1,9 @@
+[package]
+name = "gcsbench-ezpz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+ezpz = "=0.2.29"
+serde_json = "1"

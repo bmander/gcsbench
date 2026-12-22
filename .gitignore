@@ -1,0 +1,10 @@
+__pycache__/
+/site/
+/.venv/
+/.sessions/
+solvers/*/upstream/
+solvers/*/bin/
+solvers/*/build/
+solvers/*/target/
+solvers/*/.venv/
+node_modules/
