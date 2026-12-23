@@ -45,7 +45,7 @@ def nav(up="", here=None):
     """The links at the head of a page, `up` the way from it to the site's root."""
     links = [(f"{up}index.html", "gcsbench"), (f"{up}explore.html", "Cases"),
              (f"{up}performance.html", "Performance"),
-             (f"{REPO}/blob/main/SPEC.md", "Rules"), (REPO, "Source")]
+             (f"{REPO}/blob/HEAD/SPEC.md", "Rules"), (REPO, "Source")]
     return "<nav class=top>" + "".join(
         f"<a href='{to}'{' aria-current=page' if to == here else ''}>{name}</a>"
         for to, name in links) + "</nav>"
@@ -333,7 +333,7 @@ def section(en, case):
                              for n, o in rungs) + "</tr></table></div>")
     out.append("<h3>Implementation</h3>")
     if en["code"]:
-        out.append(f"<p class=muted><a href='{REPO}/blob/main/{en['path']}'>{en['path']}</a> · "
+        out.append(f"<p class=muted><a href='{REPO}/blob/HEAD/{en['path']}'>{en['path']}</a> · "
                    f"{en['loc']} lines of code, comments left out</p>"
                    f"<pre class=code>{highlight(en['code'], en['path'])}</pre>")
     else:

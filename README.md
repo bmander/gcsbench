@@ -1,5 +1,7 @@
 # gcsbench
 
+**The board: [bmander.github.io/gcsbench](https://bmander.github.io/gcsbench/).**
+
 A benchmark for geometric constraint solvers: the part of a CAD system that makes a sketch or an
 assembly hold what was said of it, and keeps it so while a dimension changes or a part is dragged. It is
 the sister of [brep-bench](https://github.com/bmander/brep-bench), and works as it does.
@@ -43,6 +45,9 @@ python3 harness/run.py --solver ezpz plane/four-bar
 ```bash
 python3 harness/site.py && python3 -m http.server -d site
 ```
+
+A push to the default branch publishes the board, rendered from the results committed with it
+([site.yml](.github/workflows/site.yml)). It runs no solver, so commit `results/` after a run.
 
 The site's case pages play each solver's answer over the true one, frame by frame. They load three.js and
 KaTeX from a CDN.
