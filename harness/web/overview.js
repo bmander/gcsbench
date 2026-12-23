@@ -18,7 +18,7 @@ function draw(b) {
       frames rising above the middle (${secondsText(scale.t[0])} to ${secondsText(scale.t[1])}),
       and the most memory its run used hanging below (${megabytesText(scale.mb[0])} to
       ${megabytesText(scale.mb[1])}), both on logarithmic scales every solver shares. A case a
-      solver refuses is not run, and is a thin line. Point at a bar for its case, or open it.
+      solver refuses, or answers no frame of, is a thin line. Point at a bar for its case, or open it.
       Beside it, its <em>total</em>: the time of every case it ran, and those runs' peak memory
       summed. <em>Frame counts</em> has a bar for each motion and each edit, which are run at five
       numbers of frames: the most frames at the foot, the fewest, and so the largest steps, at the
