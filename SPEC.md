@@ -1,4 +1,4 @@
-# gcsbench specification, version 0.2
+# gcsbench specification, version 0.3
 
 gcsbench compares geometric constraint solvers, and is built like
 [brep-bench](https://github.com/bmander/brep-bench). Each **case** describes a figure in plain words:
@@ -42,7 +42,7 @@ and asks one of five things:
 | `edit` | the same figure after a dimension is changed, in one step | 1 |
 | `move` | where everything stands as a driven number runs its course | many |
 | `drag` | where everything stands as a pointer pulls one point | many |
-| `diagnose` | how many freedoms are left, whether anything is said twice, whether anything conflicts | 1 |
+| `diagnose` | how many freedoms are left, whether anything is said twice, whether anything conflicts, or how many solutions there are | 1 |
 
 ## A case
 
@@ -63,10 +63,10 @@ The text says everything an implementer needs: the header is the harness's.
 | `[start]` | where everything stands before the first frame, by formulas as in `[answer]`; the answer at `s = 0` if unsaid |
 | `[let]` | names for the formulas below, worked out in order |
 | `[answer]` | where each thing stands |
-| `[diagnosis]` | `freedoms`, `redundant`, `conflict`: those of them that are graded |
+| `[diagnosis]` | `freedoms`, `redundant`, `conflict`, `solutions`: those of them that are graded. `conflict` is true wherever the conditions cannot all hold, though no count of them shows it |
 | `[shapes]` | NURBS curves and surfaces, one table each: below |
 | `[parts]` | the shapes a part is drawn as: `box = [x0, y0, z0, x1, y1, z1]`, `cylinder = [ax, ay, az, bx, by, bz, r]`, in its own frame |
-| `[draw]` | what the page draws besides: `lines`, `circles`, `balls`, `trace`, `floor`, and `still`, a list of the `cylinder`, `cone` and `ring` that do not move. The radius of a circle or a ball is a number, or the name of one, or of a point it goes through. `about` is the place the page draws from, for a figure far from the origin |
+| `[draw]` | what the page draws besides: `lines` between things the case names, or places written out, which may use a number that is sent; `circles`, `balls`, `trace`, `floor`, and `still`, a list of the `cylinder`, `cone` and `ring` that do not move. The radius of a circle or a ball is a number, or the name of one, or of a point it goes through. `about` is the place the page draws from, for a figure far from the origin |
 
 Coordinates are right-handed, with z up in space. Lengths have no unit. Angles in text are in degrees
 where marked and otherwise in radians; every angle sent is in radians.
@@ -167,8 +167,8 @@ Messages are JSON, one object to a line. Lines from the runner that are not JSON
    `sends`, and are empty for a `solve` or a `diagnose`.
 4. The runner answers with one line:
    - `{"status": "ok", "at": {"A": [0, 0], …}, "seconds": 0.0004}`, with everything the start named;
-   - for a `diagnose`, `{"status": "ok", "freedoms": 1, "redundant": false, "conflict": false}`, leaving
-     out what the solver does not say;
+   - for a `diagnose`, `{"status": "ok", "freedoms": 1, "redundant": false, "conflict": false}`, with
+     `"solutions": 8` where it finds them all, and leaving out what the solver does not say;
    - `{"status": "unsolved", "reason": "…"}` where the solver itself reports that it found no answer.
      The next frame is still sent;
    - `{"status": "refused", "reason": "…"}`.
@@ -187,7 +187,7 @@ Each frame is graded, and a case has the outcome of its worst frame. Best first:
 |---|---|
 | `pass` | the conditions hold, and the configuration is the answer |
 | `refused` | the solver, or its binding, has no way to state the case |
-| `unsolved` | the solver says it found no solution, and there is one |
+| `unsolved` | the solver says it found no solution, and there is one, or cannot say that there is none |
 | `jumped` | the conditions hold, and the configuration is another one |
 | `wrong` | the solver says it is solved, and a condition does not hold; or a diagnosis is wrong |
 | `crashed` | the runner ended, or answered nonsense |

@@ -1,2 +1,4 @@
 "plane/triangle-by-equations" = "no equations: a chain of numbers, each the difference of two others"
 "plane/saw-blade-dragged" = "no pattern: each tip is as far from the one before it as from the center"
+"plane/shape-scaled-between-walls" = "no scalable set: each point is held by its angles at A and B"
+"plane/elliptical-gears" = "it has ellipses that touch, and no rolling: where the two touch, each is taken for the other's mirror image, and only their foci are drawn"

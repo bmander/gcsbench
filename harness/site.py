@@ -154,8 +154,11 @@ def scene(case, listed):
     diagnosed = case.task == "diagnose"
     frames = 0 if diagnosed else case.frames
 
-    # a circle's radius that the case sends, and the solver need not say
-    given = [r for _, r in case.meta.get("draw", {}).get("circles", []) if r in case.sends]
+    # a number the drawing reads, a circle's radius or a coordinate of a line's end, that the case sends and
+    # the solver need not say
+    draw = case.meta.get("draw", {})
+    given = [r for _, r in draw.get("circles", []) if r in case.sends]
+    given += [x for p in sum(draw.get("lines", []), []) if isinstance(p, list) for x in p if x in case.sends]
     shapes = {name: {"poles": None if names else table["poles"], "weights": table.get("weights"), "pipe": table.get("pipe"),
                      "degrees": table.get("degrees") or [table["degree"]],
                      "knots": knots(table), "on": table.get("on")}
@@ -212,7 +215,7 @@ def case_page(case, listed, before, after, v):
             "edit": "a dimension is changed in one step",
             "move": f"a number is driven, {case.frames} frames",
             "drag": f"dragged by a pointer, {case.frames} frames",
-            "diagnose": "what is free, repeated or in conflict"}[case.task]
+            "diagnose": "what is free, repeated or in conflict, or how many solutions there are"}[case.task]
     form = f"<span class=math data-tex='{esc(m['tex'])}'>{esc(m['exact'])}</span>" if "tex" in m \
         else esc(m["exact"])
     steps = [f"<a href='{up}explore.html?cat={case.category}'>{CATEGORIES[case.category]}</a>"]

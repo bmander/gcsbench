@@ -17,3 +17,5 @@
 "space/plane-on-a-bent-pipe" = "a spline is a cubic: the pipe's middle is traced by a point whose place is written out from the poles"
 "space/largest-cutter" = "no NURBS surface and no principal curvature: the surface is traced by a point, and the way it bends most is the one with as much bend at 45° to either side"
 "assembly/planetary-gears" = "each angle is written out from the carrier's, which is the solve's"
+"plane/elliptical-gears" = "it rolls circles and not ellipses: where the two touch, each is taken for the other's mirror image, and only their foci are drawn"
+"assembly/iris" = "a pattern's parts stand where its turn puts them, and these turn on pins as well: each blade is stated on its own"

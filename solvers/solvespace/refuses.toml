@@ -23,3 +23,7 @@
 "space/largest-cutter" = "it has no surface but a plane"
 "assembly/planetary-gears" = "it has no gears, and no equation between angles"
 "assembly/crane-trolley-dragged" = "its dimensions are equalities: it has no limits"
+"plane/coins-touching-three-counted" = "it finds one solution, near where it starts, and does not count them"
+"assembly/bump-rolled-on-a-bump" = "it has no surface but a plane"
+"space/ruling-of-a-developable" = "its one spline is a cubic Bézier curve that other curves can touch only at its ends"
+"assembly/blocks-pushed-dragged" = "its dimensions are equalities: it has no limits"

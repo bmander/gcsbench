@@ -25,13 +25,13 @@ dash means that none of the sources says it in so many words.
 | G2 where curves join | C3D [2] | [road-blend](../cases/plane/road-blend.md) |
 | G3 where curves join | D-Cubed [3] | [blend-without-a-jerk](../cases/plane/blend-without-a-jerk.md) |
 | splines through given points, with given directions and derivatives | D-Cubed [4], C3D [2] | [curve-through-points-edited](../cases/plane/curve-through-points-edited.md) |
-| offset curves, and equal distances between them | D-Cubed [5], C3D [2] | to come |
+| offset curves, and equal distances between them | D-Cubed [5], C3D [2] | [wall-of-one-thickness](../cases/plane/wall-of-one-thickness.md) |
 | equal lengths, radii and distances, and lengths of different kinds made equal | D-Cubed [1], [6] | [strip-bent-halfway](../cases/plane/strip-bent-halfway.md) |
-| symmetry, midpoint and patterns | D-Cubed [1], [5] | [saw-blade-dragged](../cases/plane/saw-blade-dragged.md); symmetry to come |
+| symmetry, midpoint and patterns | D-Cubed [1], [5] | [saw-blade-dragged](../cases/plane/saw-blade-dragged.md), [butterfly-dragged](../cases/plane/butterfly-dragged.md) |
 | equations between dimensions | D-Cubed [1], C3D [2], LGS [7] | [triangle-by-equations](../cases/plane/triangle-by-equations.md) |
 | dimensions with limits | C3D [2] (interval dimensions) | [rod-against-a-stop-dragged](../cases/plane/rod-against-a-stop-dragged.md) |
 | the area inside a profile, and its perimeter | D-Cubed's PGM [1] | [profile-of-a-given-area](../cases/plane/profile-of-a-given-area.md) |
-| rigid and scalable sets | D-Cubed [8] | to come |
+| rigid and scalable sets | D-Cubed [8] | [shape-scaled-between-walls](../cases/plane/shape-scaled-between-walls.md) |
 | what is free, said twice or in conflict | C3D [2], LGS [7] | [four-bar-counted](../cases/plane/four-bar-counted.md), [steiner-chain-counted](../cases/plane/steiner-chain-counted.md), [rods-straight-counted](../cases/plane/rods-straight-counted.md), [double-banana-counted](../cases/space/double-banana-counted.md), [right-triangle-agrees](../cases/plane/right-triangle-agrees.md), [right-triangle-conflicts](../cases/plane/right-triangle-conflicts.md) |
 | large sketches, solved where they change | D-Cubed [9] | [girder-curled](../cases/plane/girder-curled.md), [chain-curled-edited](../cases/plane/chain-curled-edited.md), [turning-squares](../cases/plane/turning-squares.md) |
 | linkages, driven by an angle | – | [four-bar](../cases/plane/four-bar.md), [peaucellier](../cases/plane/peaucellier.md), [jansen-leg](../cases/plane/jansen-leg.md), [steiner-chain](../cases/plane/steiner-chain.md) |
@@ -59,8 +59,8 @@ dash means that none of the sources says it in so many words.
 | parts dragged | – | [lamp-dragged](../cases/assembly/lamp-dragged.md), [sarrus-dragged](../cases/assembly/sarrus-dragged.md), [scissor-lift-dragged](../cases/assembly/scissor-lift-dragged.md) |
 | cams | C3D [2] | [barrel-cam](../cases/assembly/barrel-cam.md) |
 | gears, rack and pinion, screws | C3D [2] (gears and rack) | [planetary-gears](../cases/assembly/planetary-gears.md), [screw-jack](../cases/assembly/screw-jack.md) |
-| patterns of parts | C3D [2] | to come |
-| parts that touch, slide and part again | D-Cubed's AEM [1] | to come |
+| patterns of parts | C3D [2] | [iris](../cases/assembly/iris.md) |
+| parts that touch, slide and part again | D-Cubed's AEM [1] | [blocks-pushed-dragged](../cases/assembly/blocks-pushed-dragged.md) |
 
 ## Past what they say
 
@@ -78,10 +78,11 @@ None of the sources below mentions these. That is not proof that no solver does 
 | dragging against a limit | the answer is the nearest place allowed, not a failure | [rod-against-a-stop-dragged](../cases/plane/rod-against-a-stop-dragged.md), [crane-trolley-dragged](../cases/assembly/crane-trolley-dragged.md) |
 | a theorem seen as redundant, not as conflict | rounding makes the two look alike | [pappus-counted](../cases/plane/pappus-counted.md), [square-braced-counted](../cases/plane/square-braced-counted.md) |
 | the least or greatest curvature of a surface given at a point | second derivatives in two directions | [largest-cutter](../cases/space/largest-cutter.md) |
-| a developable strip between two curves | one tangent plane along each ruling | to come |
-| two freeform surfaces rolling on each other | contact, and no slip | to come |
+| a developable strip between two curves | one tangent plane along each ruling | [ruling-of-a-developable](../cases/space/ruling-of-a-developable.md) |
+| gears that are not round | where they touch does not always say how they turn; only no slip does | [elliptical-gears](../cases/plane/elliptical-gears.md) |
+| two freeform surfaces rolling on each other | contact, and no slip | [bump-rolled-on-a-bump](../cases/assembly/bump-rolled-on-a-bump.md) |
 | volume or a center of mass as a dimension | an integral over the whole figure | [plate-balanced-on-a-pin](../cases/plane/plate-balanced-on-a-pin.md) |
-| every solution, or proof that there is none | a local solver finds one | to come |
+| every solution, or proof that there is none | a local solver finds one | [coins-touching-three-counted](../cases/plane/coins-touching-three-counted.md), [triangle-that-cannot-be](../cases/plane/triangle-that-cannot-be.md) |
 
 ## Sources
 

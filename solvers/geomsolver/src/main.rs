@@ -22,23 +22,24 @@ use std::io::BufRead;
 use std::time::Instant;
 
 /// What the pointer pulls, in the cases that have one.
-const DRAGGED: [(&str, &str); 12] =
+const DRAGGED: [(&str, &str); 14] =
     [("plane/two-bar-arm-dragged", "T"), ("plane/rounded-rectangle-dragged", "M"),
      ("plane/arm-stretched-dragged", "T"), ("plane/trammel-dragged", "T"),
      ("plane/rod-against-a-stop-dragged", "P"), ("space/rod-over-hills-dragged", "P"),
      ("space/rod-on-two-wires-dragged", "P"), ("assembly/sarrus-dragged", "grip of top"),
      ("assembly/lamp-dragged", "bulb of head"), ("plane/saw-blade-dragged", "T[0]"),
-     ("assembly/crane-trolley-dragged", "hook of trolley"), ("assembly/scissor-lift-dragged", "grip of platform")];
+     ("assembly/crane-trolley-dragged", "hook of trolley"), ("assembly/scissor-lift-dragged", "grip of platform"),
+     ("plane/butterfly-dragged", "A"), ("assembly/blocks-pushed-dragged", "grip of b")];
 
 /// The cases a hand would drag in looking straight down, as at a map.
 const FROM_ABOVE: [&str; 2] = ["space/rod-over-hills-dragged", "assembly/crane-trolley-dragged"];
 
 /// The cases that ask what is wrong with a sketch, not where it stands.
-const DIAGNOSED: [&str; 11] =
+const DIAGNOSED: [&str; 12] =
     ["plane/four-bar-counted", "plane/right-triangle-agrees", "plane/right-triangle-conflicts",
      "plane/steiner-chain-counted", "plane/pappus-counted", "plane/square-braced-counted",
      "space/double-banana-counted", "assembly/bennett-counted", "assembly/door-counted",
-     "plane/rods-straight-counted", "assembly/kaleidocycle-counted"];
+     "plane/rods-straight-counted", "assembly/kaleidocycle-counted", "plane/triangle-that-cannot-be"];
 
 fn main() {
     let asked = std::env::args().nth(1).unwrap_or_default();

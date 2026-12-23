@@ -20,3 +20,6 @@
 "plane/turning-squares" = "no points: each square is a rigid plate"
 "space/mast-on-the-survey-grid" = "no points: each is a part that may turn as it likes"
 "assembly/screw-jack" = "its screw joint stops with \"To be implemented\": the nuts are put where the screw's angle has them on the thread"
+"plane/elliptical-gears" = "its gears are round: each is taken for the other's mirror image where they touch, which two rhombuses of bars keep"
+"plane/butterfly-dragged" = "no symmetry and no drag in pyondsel: a crosspiece slides along the body with a tip on either side, and one tip is pinned to the pointer"
+"assembly/iris" = "no pattern: each blade is stated on its own"

@@ -4,3 +4,6 @@
 "plane/triangle-by-equations" = "no equations: the lengths are laid end to end along lines, each made equal to its side"
 "plane/line-touching-two-conics" = "no conics: the foci, and their mirror images in the line"
 "plane/saw-blade-dragged" = "no pattern: each tip is as far from the one before it as from the center"
+"plane/wall-of-one-thickness" = "no distance between lines but a number that is given: the thickness is drawn across each side, and all are made equal"
+"plane/shape-scaled-between-walls" = "no scalable set: each point is held by its angles at A and B"
+"plane/elliptical-gears" = "no ellipse and no rolling: where the two touch, each is taken for the other's mirror image, and only their foci are drawn"

@@ -50,11 +50,14 @@ for (let asks = await hear(); asks; asks = await hear()) {
   const status = gcs.solve();
   // as FreeCAD does: a solve that fails leaves the sketch where it was
   if (status <= SolveStatus.Converged) gcs.apply_solution();
-  const answer = implementation.diagnose
-    ? { status: "ok", ...implementation.diagnose(gcs) }
-    : status === SolveStatus.Success || status === SolveStatus.Converged
+  const solved = status === SolveStatus.Success || status === SolveStatus.Converged;
+  const found = implementation.diagnose?.(gcs);
+  // a sketch it could not solve, and in which it finds no conflict, it has not explained
+  const answer = found && (solved || found.conflict)
+    ? { status: "ok", ...found }
+    : solved
       ? { status: "ok", at: placed(start) }
-      : { status: "unsolved", reason: `solve() returned ${SolveStatus[status]}` };
+      : { status: "unsolved", reason: `solve() returned ${Object.keys(SolveStatus).find((k) => SolveStatus[k] === status)}` };
   say({ ...answer, seconds: (performance.now() - began) / 1000 });
 }
 process.exit(0);

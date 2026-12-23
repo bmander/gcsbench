@@ -327,6 +327,7 @@ function traced(at, tracer) {
   if (typeof tracer === 'string') return place(at[tracer]);
   if (typeof tracer[0] === 'number') return place(tracer);
   const [part, ...p] = tracer;
+  if (at[part].length === 1) return place(tracer.map((x) => at[x]?.[0] ?? x));
   return new THREE.Vector3(...p).applyMatrix4(pose(at[part]));
 }
 
