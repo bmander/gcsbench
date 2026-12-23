@@ -9,7 +9,8 @@ The second goes past what they say.
 
 **A caution on the "says so" column.** It is read from public datasheets, product pages and release
 notes. It is not tested here, since none of these solvers is on the board, and a maker may do more than
-it publishes. *D-Cubed* is Siemens' 2D and 3D DCM, *C3D* is C3D Labs' solver, and *LGS* is LEDAS'.
+it publishes. *D-Cubed* is Siemens' 2D and 3D DCM, *C3D* is C3D Labs' solver, and *LGS* is LEDAS'. A
+dash means that none of the sources says it in so many words.
 
 ## What commercial solvers say they do
 
@@ -33,8 +34,8 @@ it publishes. *D-Cubed* is Siemens' 2D and 3D DCM, *C3D* is C3D Labs' solver, an
 | rigid and scalable sets | D-Cubed [8] | to come |
 | what is free, said twice or in conflict | C3D [2], LGS [7] | [four-bar-counted](../cases/plane/four-bar-counted.md), [steiner-chain-counted](../cases/plane/steiner-chain-counted.md), [rods-straight-counted](../cases/plane/rods-straight-counted.md), [double-banana-counted](../cases/space/double-banana-counted.md), [right-triangle-agrees](../cases/plane/right-triangle-agrees.md), [right-triangle-conflicts](../cases/plane/right-triangle-conflicts.md) |
 | large sketches, solved where they change | D-Cubed [9] | [girder-curled](../cases/plane/girder-curled.md), [chain-curled-edited](../cases/plane/chain-curled-edited.md); hundreds of parts to come |
-| linkages, driven by an angle | D-Cubed [1] | [four-bar](../cases/plane/four-bar.md), [peaucellier](../cases/plane/peaucellier.md), [jansen-leg](../cases/plane/jansen-leg.md), [steiner-chain](../cases/plane/steiner-chain.md) |
-| dragging | D-Cubed [6] | [two-bar-arm-dragged](../cases/plane/two-bar-arm-dragged.md), [arm-stretched-dragged](../cases/plane/arm-stretched-dragged.md), [trammel-dragged](../cases/plane/trammel-dragged.md) |
+| linkages, driven by an angle | – | [four-bar](../cases/plane/four-bar.md), [peaucellier](../cases/plane/peaucellier.md), [jansen-leg](../cases/plane/jansen-leg.md), [steiner-chain](../cases/plane/steiner-chain.md) |
+| dragging | D-Cubed [1], [6], [8] | [two-bar-arm-dragged](../cases/plane/two-bar-arm-dragged.md), [arm-stretched-dragged](../cases/plane/arm-stretched-dragged.md), [trammel-dragged](../cases/plane/trammel-dragged.md) |
 
 ### In space
 
@@ -79,7 +80,7 @@ None of the sources below mentions these. That is not proof that no solver does 
 | the least or greatest curvature of a surface given at a point | second derivatives in two directions | to come |
 | a developable strip between two curves | one tangent plane along each ruling | to come |
 | two freeform surfaces rolling on each other | contact, and no slip | to come |
-| area, volume or a center of mass as a dimension | an integral over the whole figure | to come |
+| volume or a center of mass as a dimension | an integral over the whole figure | to come |
 | every solution, or proof that there is none | a local solver finds one | to come |
 
 ## Sources

@@ -28,9 +28,9 @@ zl := line(o, ez)
 ground := trace(Ground(o, xl, yl, zl).p over (u in (0, 1), v in (0, 1)))
 
 component Stool() {
-  a := point hint((62.7, 11.168, 26.576))
-  b := point hint((38.645, 56.3408, 10.0256))
-  c := point hint((83.185, 61.5824, 27.9968))
+  a := point hint((14.7, -44.832, -39.424))
+  b := point hint((-9.355, 0.3408, -55.9744))
+  c := point hint((35.185, 5.5824, -38.0032))
   std.origin distance(14.7, along: std.x) a
   std.origin distance(-44.832, along: std.y) a
   std.origin distance(-39.424, along: std.z) a

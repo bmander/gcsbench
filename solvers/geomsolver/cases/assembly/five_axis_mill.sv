@@ -27,15 +27,15 @@ component Cradle() {
     middle := point
     fix((0, 0)) middle
   }
-  bearing := point hint((0, 8.787, -17.966))
+  bearing := point hint((0, 0, -20))
   std.origin distance(0, along: std.x) bearing
   std.origin distance(0, along: std.y) bearing
   std.origin distance(-20, along: std.z) bearing
 }
 component Table() {
-  east := point hint((0.094, 9.682, -17.529))
-  north := point hint((-0.996, 8.872, -17.925))
-  above := point hint((0, 8.348, -17.068))
+  east := point hint((1, 0, 0))
+  north := point hint((0, 1, 0))
+  above := point hint((0, 0, 1))
   std.origin distance(1, along: std.x) east
   std.origin distance(0, along: std.y) east
   std.origin distance(0, along: std.z) east

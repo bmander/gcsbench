@@ -7,6 +7,7 @@
 //! numbers mean is read off the document. A number it declares to run, `param t: … over (a, b)`, is
 //! an instant the drawing is stood at; one it binds, `w := 10`, is written over and the drawing
 //! solved again from where it stood; and `px`, `py` (and `pz`) are the pointer.
+use gcs_core::constraints::{seed_param, Arg};
 use gcs_core::decompose::PlanDrag;
 use gcs_core::diagnose::{diagnose, DiagnoseOptions};
 use gcs_core::model::{EntKind, EntRef, Sketch};
@@ -102,10 +103,35 @@ impl Drawing {
             let at = sketch.world_point(at.i());
             put(&made, &mut sketch, name, &at);
         }
+        // a part's axes run through its origin, and its normal is square to them
+        for f in 0..sketch.frames.len() {
+            let Some((u, v)) = sketch.frames[f].chart.as_ref().map(|c| (c.u, c.v)) else { continue };
+            let origin = sketch.basis(f).o;
+            for axis in [u as usize, v as usize] {
+                if !sketch.axes[axis].a.iter().any(|&p| sketch.params[p as usize].fixed) {
+                    sketch.stand_axis_through(axis, origin);
+                }
+            }
+        }
+        sketch.seed_normals();
         // and what a relation reads of a part, its hidden points in space, where the parts are
         for l in sketch.lifts.clone() {
             for (x, at) in l.x.iter().zip(sketch.world_point(l.point as usize)) {
                 sketch.params[*x as usize].value = at;
+            }
+        }
+        // and a place on a curve or a surface, which was read off the drawing before anything in it was
+        // put where the case starts: one that no longer fits, by the solver's own rule for one left out
+        for c in sketch.constraints.clone() {
+            if c.error(&sketch).abs() < 1e-9 {
+                continue;
+            }
+            for (i, _) in c.kind.param_slots() {
+                if let Arg::Param(p) = c.args[i] {
+                    if !sketch.params[p as usize].fixed {
+                        sketch.params[p as usize].value = seed_param(&sketch, c.kind, &c.args, i);
+                    }
+                }
             }
         }
         Ok(Drawing { source: source.to_string(), made, sketch, drag: None, solved: false, pulled,
