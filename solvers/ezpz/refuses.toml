@@ -11,3 +11,5 @@
 "plane/profile-of-a-given-area" = "it has no area"
 "plane/strip-bent-halfway" = "an arc's length is a number that is given, and never the length of something else"
 "plane/coins-touching-three-counted" = "it finds one solution, near where it starts, and does not count them"
+"plane/barge-with-a-moving-load" = "it has no area and no center of mass"
+"plane/roller-on-a-tangent-cam" = "a tangency is to one circle or one line: none slides from an arc to a line"

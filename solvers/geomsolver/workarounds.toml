@@ -19,3 +19,6 @@
 "assembly/planetary-gears" = "each angle is written out from the carrier's, which is the solve's"
 "plane/elliptical-gears" = "it rolls circles and not ellipses: where the two touch, each is taken for the other's mirror image, and only their foci are drawn"
 "assembly/iris" = "a pattern's parts stand where its turn puts them, and these turn on pins as well: each blade is stated on its own"
+"plane/barge-with-a-moving-load" = "it has the center of mass of a body, and takes over ten seconds to solve for one: the area under water and its center are written out from its corners"
+"plane/roller-on-a-tangent-cam" = "a contact is on one curve: the outline's arcs and flanks are drawn as one spline"
+"plane/ellipse-in-a-pentagon" = "its ellipse is of a given size: this one is traced by a point whose place is written out from the ends of the axes"

@@ -260,7 +260,7 @@ function solid(name, v, colour, ghost) {
   const part = new THREE.Group();
   for (const shape of scene.parts[name]) {
     const geometry = shaped(shape);
-    if (!ghost) part.add(new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ color: colour })));
+    if (!ghost) part.add(new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ color: colour, side: shape.sheet ? THREE.DoubleSide : THREE.FrontSide })));
     const edges = new THREE.EdgesGeometry(geometry, 30);
     const line = new THREE.LineBasicMaterial({ color: ghost ? ink('--muted') : ink('--fg'), transparent: true, opacity: ghost ? 0.8 : 0.35 });
     part.add(new THREE.LineSegments(edges, line));
@@ -270,7 +270,13 @@ function solid(name, v, colour, ghost) {
 }
 
 /** The body of one entry of [parts] or of `still` (SPEC.md, "A case"). */
-function shaped({ box: b, ball, ...round }) {
+function shaped({ box: b, ball, sheet, ...round }) {
+  if (sheet) {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute([0, 1, 2, 0, 2, 3].flatMap((i) => [sheet[2 * i], sheet[2 * i + 1], 0]), 3));
+    geometry.computeVertexNormals();
+    return geometry;
+  }
   if (b) {
     const geometry = new THREE.BoxGeometry(b[3] - b[0], b[4] - b[1], b[5] - b[2]);
     return geometry.translate((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2);

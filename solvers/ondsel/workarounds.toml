@@ -23,3 +23,6 @@
 "plane/elliptical-gears" = "its gears are round: each is taken for the other's mirror image where they touch, which two rhombuses of bars keep"
 "plane/butterfly-dragged" = "no symmetry and no drag in pyondsel: a crosspiece slides along the body with a tip on either side, and one tip is pinned to the pointer"
 "assembly/iris" = "no pattern: each blade is stated on its own"
+"plane/sixteen-bars-moving" = "no points: each pin is a part that slides on the plane"
+"space/prism-with-struts-at-their-longest" = "no points: each is a part that may turn as it likes"
+"space/ball-of-struts" = "no points: each is a part that may turn as it likes"

@@ -19,7 +19,7 @@ dash means that none of the sources says it in so many words.
 | asked | says so | cases |
 |---|---|---|
 | points, lines, circles; distance, angle, radius, parallel, perpendicular, tangent, concentric | D-Cubed [1], C3D [2] | [triangle-from-sides](../cases/plane/triangle-from-sides.md), [incircle](../cases/plane/incircle.md), [malfatti](../cases/plane/malfatti.md), [coin-between-three](../cases/plane/coin-between-three.md), [truss-edited](../cases/plane/truss-edited.md), [rounded-rectangle-dragged](../cases/plane/rounded-rectangle-dragged.md) |
-| ellipses and conics | D-Cubed [1] | [ellipse-in-a-corner](../cases/plane/ellipse-in-a-corner.md), [line-touching-two-conics](../cases/plane/line-touching-two-conics.md) |
+| ellipses and conics | D-Cubed [1] | [ellipse-in-a-corner](../cases/plane/ellipse-in-a-corner.md), [line-touching-two-conics](../cases/plane/line-touching-two-conics.md), [ellipse-in-a-pentagon](../cases/plane/ellipse-in-a-pentagon.md) |
 | splines, tangent to other curves | D-Cubed [1] | [coin-between-curves](../cases/plane/coin-between-curves.md), [cam-with-a-drawn-profile](../cases/plane/cam-with-a-drawn-profile.md) |
 | the length of a curve | D-Cubed [1], C3D [2] | [cable-lengthened](../cases/plane/cable-lengthened.md), [belt-edited](../cases/plane/belt-edited.md) |
 | G2 where curves join | C3D [2] | [road-blend](../cases/plane/road-blend.md) |
@@ -57,7 +57,7 @@ dash means that none of the sources says it in so many words.
 | rigid parts placed by mates and joints | D-Cubed [1], C3D [2] | [block-in-a-corner](../cases/assembly/block-in-a-corner.md), [door-counted](../cases/assembly/door-counted.md), [bennett-counted](../cases/assembly/bennett-counted.md), [kaleidocycle-counted](../cases/assembly/kaleidocycle-counted.md) |
 | mechanisms, driven | D-Cubed [1] | [slider-crank](../cases/assembly/slider-crank.md), [universal-joint](../cases/assembly/universal-joint.md), [delta-robot](../cases/assembly/delta-robot.md), [telescope-near-zenith](../cases/assembly/telescope-near-zenith.md) |
 | parts dragged | – | [lamp-dragged](../cases/assembly/lamp-dragged.md), [sarrus-dragged](../cases/assembly/sarrus-dragged.md), [scissor-lift-dragged](../cases/assembly/scissor-lift-dragged.md) |
-| cams | C3D [2] | [barrel-cam](../cases/assembly/barrel-cam.md) |
+| cams | C3D [2] | [barrel-cam](../cases/assembly/barrel-cam.md), [roller-on-a-tangent-cam](../cases/plane/roller-on-a-tangent-cam.md) |
 | gears, rack and pinion, screws | C3D [2] (gears and rack) | [planetary-gears](../cases/assembly/planetary-gears.md), [screw-jack](../cases/assembly/screw-jack.md) |
 | patterns of parts | C3D [2] | [iris](../cases/assembly/iris.md) |
 | parts that touch, slide and part again | D-Cubed's AEM [1] | [blocks-pushed-dragged](../cases/assembly/blocks-pushed-dragged.md) |
@@ -73,15 +73,22 @@ None of the sources below mentions these. That is not proof that no solver does 
 | one plane touching several freeform surfaces | six unknown contact parameters, settled together | [plane-on-three-surfaces](../cases/space/plane-on-three-surfaces.md) |
 | a part standing on a freeform surface | several contacts on one rigid part | [stool-on-uneven-ground](../cases/assembly/stool-on-uneven-ground.md) |
 | a freeform part held square to a tool along a path | five axes that must stay on one branch | [five-axis-mill](../cases/assembly/five-axis-mill.md) |
-| a mechanism that moves though counting says it cannot | the constraints depend on one another at every pose | [turning-squares](../cases/plane/turning-squares.md), [bennett-linkage](../cases/assembly/bennett-linkage.md), [kaleidocycle](../cases/assembly/kaleidocycle.md), [sarrus-dragged](../cases/assembly/sarrus-dragged.md) |
-| motion past a near-singular pose | two branches almost meet | [four-bar-nearly-folding](../cases/plane/four-bar-nearly-folding.md), [tripod-nearly-flat](../cases/space/tripod-nearly-flat.md), [kaleidocycle](../cases/assembly/kaleidocycle.md) |
+| a mechanism that moves though counting says it cannot | the constraints depend on one another at every pose | [turning-squares](../cases/plane/turning-squares.md), [bennett-linkage](../cases/assembly/bennett-linkage.md), [kaleidocycle](../cases/assembly/kaleidocycle.md), [sarrus-dragged](../cases/assembly/sarrus-dragged.md), [sixteen-bars-moving](../cases/plane/sixteen-bars-moving.md), [sheet-folded-by-miura](../cases/assembly/sheet-folded-by-miura.md) |
+| motion past a near-singular pose | two branches almost meet | [four-bar-nearly-folding](../cases/plane/four-bar-nearly-folding.md), [tripod-nearly-flat](../cases/space/tripod-nearly-flat.md), [kaleidocycle](../cases/assembly/kaleidocycle.md), [arm-past-its-wrist](../cases/assembly/arm-past-its-wrist.md) |
 | dragging against a limit | the answer is the nearest place allowed, not a failure | [rod-against-a-stop-dragged](../cases/plane/rod-against-a-stop-dragged.md), [crane-trolley-dragged](../cases/assembly/crane-trolley-dragged.md) |
 | a theorem seen as redundant, not as conflict | rounding makes the two look alike | [pappus-counted](../cases/plane/pappus-counted.md), [square-braced-counted](../cases/plane/square-braced-counted.md) |
 | the least or greatest curvature of a surface given at a point | second derivatives in two directions | [largest-cutter](../cases/space/largest-cutter.md) |
 | a developable strip between two curves | one tangent plane along each ruling | [ruling-of-a-developable](../cases/space/ruling-of-a-developable.md) |
 | gears that are not round | where they touch does not always say how they turn; only no slip does | [elliptical-gears](../cases/plane/elliptical-gears.md) |
 | two freeform surfaces rolling on each other | contact, and no slip | [bump-rolled-on-a-bump](../cases/assembly/bump-rolled-on-a-bump.md) |
-| volume or a center of mass as a dimension | an integral over the whole figure | [plate-balanced-on-a-pin](../cases/plane/plate-balanced-on-a-pin.md) |
+| one figure whose parts differ eight thousandfold in size | a tolerance that suits the large says nothing of the small | [circles-in-the-gaps](../cases/plane/circles-in-the-gaps.md) |
+| the solution whose sides are given, from a start on the wrong ones | nearness and sides point to different answers | [malfatti-from-the-wrong-corners](../cases/plane/malfatti-from-the-wrong-corners.md) |
+| a dimension at the most it can be | two solutions meet there, and the equations are singular | [prism-with-struts-at-their-longest](../cases/space/prism-with-struts-at-their-longest.md) |
+| what gives a little told from what moves | counting to first order cannot tell them apart | [shaky-icosahedron-counted](../cases/space/shaky-icosahedron-counted.md) |
+| a large frame from a rough start | over a hundred distances, all bound up together | [ball-of-struts](../cases/space/ball-of-struts.md) |
+| contact that passes from one face to the next | which face is touched changes as it moves | [roller-on-a-tangent-cam](../cases/plane/roller-on-a-tangent-cam.md) |
+| a joint that takes hold and lets go | what is constrained changes as it moves | [geneva-wheel](../cases/assembly/geneva-wheel.md) |
+| volume or a center of mass as a dimension | an integral over the whole figure | [plate-balanced-on-a-pin](../cases/plane/plate-balanced-on-a-pin.md), [barge-with-a-moving-load](../cases/plane/barge-with-a-moving-load.md) |
 | every solution, or proof that there is none | a local solver finds one | [coins-touching-three-counted](../cases/plane/coins-touching-three-counted.md), [triangle-that-cannot-be](../cases/plane/triangle-that-cannot-be.md) |
 
 ## Sources

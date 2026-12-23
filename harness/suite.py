@@ -40,6 +40,9 @@ class Case:
         self.near = NEAR_DRAGGED if self.pointer else NEAR
         self.shapes = {name: (table, {n for p in leaves(table["poles"]) for n in names_in(p)})
                        for name, table in meta.get("shapes", {}).items()}
+        # the numbers of a part's shapes may be written as formulas too
+        self.meta["parts"] = {name: [{kind: [evaluate(x, {}) for x in numbers] for kind, numbers in shape.items()}
+                                     for shape in shapes] for name, shapes in meta.get("parts", {}).items()}
         self.start = self.answer(0.0, "start" if "start" in meta else "answer")
         self.names = list(self.start)
         self.check()
@@ -170,6 +173,9 @@ class Case:
                 out += [(x, y, z) for x in (a[0], b[0]) for y in (a[1], b[1]) for z in (a[2], b[2])]
             elif "ball" in shape:
                 out += [tuple(shape["ball"][:3])]
+            elif "sheet" in shape:
+                p = shape["sheet"]
+                out += [(p[i], p[i + 1], 0) for i in range(0, len(p), 2)]
             else:   # a cylinder, a cone or a ring
                 (numbers,) = shape.values()
                 out += [tuple(numbers[:3]), tuple(numbers[3:6])]

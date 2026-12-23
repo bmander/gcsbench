@@ -21,7 +21,7 @@ the one that continues from the frame before. One that holds every condition in 
 configuration has **jumped**, an outcome of its own.
 
 [SPEC.md](SPEC.md) has the rules, and [docs/solvers.md](docs/solvers.md) which solvers are here. There
-are 88 cases and five solvers so far.
+are 100 cases and five solvers so far.
 
 ## Running it
 

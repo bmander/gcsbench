@@ -1,4 +1,4 @@
-# gcsbench specification, version 0.3
+# gcsbench specification, version 0.4
 
 gcsbench compares geometric constraint solvers, and is built like
 [brep-bench](https://github.com/bmander/brep-bench). Each **case** describes a figure in plain words:
@@ -65,7 +65,7 @@ The text says everything an implementer needs: the header is the harness's.
 | `[answer]` | where each thing stands |
 | `[diagnosis]` | `freedoms`, `redundant`, `conflict`, `solutions`: those of them that are graded. `conflict` is true wherever the conditions cannot all hold, though no count of them shows it |
 | `[shapes]` | NURBS curves and surfaces, one table each: below |
-| `[parts]` | the shapes a part is drawn as: `box = [x0, y0, z0, x1, y1, z1]`, `cylinder = [ax, ay, az, bx, by, bz, r]`, in its own frame |
+| `[parts]` | the shapes a part is drawn as: `box = [x0, y0, z0, x1, y1, z1]`, `cylinder = [ax, ay, az, bx, by, bz, r]`, or `sheet = [x0, y0, x1, y1, x2, y2, x3, y3]`, a flat facet, in its own frame |
 | `[draw]` | what the page draws besides: `lines` between things the case names, or places written out, which may use a number that is sent; `circles`, `balls`, `trace`, `floor`, and `still`, a list of the `cylinder`, `cone` and `ring` that do not move. The radius of a circle or a ball is a number, or the name of one, or of a point it goes through. `about` is the place the page draws from, for a figure far from the origin |
 
 Coordinates are right-handed, with z up in space. Lengths have no unit. Angles in text are in degrees
@@ -105,6 +105,7 @@ names in `[let]`, and the things the case names. It has the arithmetic of Python
 | `into(part, P)` | a point in space, as the part's frame has it |
 | `spin(part)` | the angle a part is turned through about the z axis, from the x axis |
 | `phase(a)` | an angle, less its whole turns: 0 where two gears are in mesh |
+| `pick(u, a, b)` | `a` where `u` is 0 or more, otherwise `b`: for a motion that goes through stages |
 | `turn90(V)` | a direction in the plane, turned a quarter anticlockwise |
 | `curve(C, t)`, `patch(S, u, v)` | the point of a curve or a surface at its parameters |
 | `nearest(shape, P)` | the point of a curve or a surface nearest to `P` |

@@ -130,6 +130,7 @@ FUNCTIONS = {
     "turn90": lambda v: Vec((-v[1], v[0])),
     "spin": lambda part: math.atan2(*part.along((1, 0, 0))[1::-1]),
     "phase": lambda a: math.remainder(a, 2 * math.pi),
+    "pick": lambda at, then, before: then if at >= 0 else before,
     "into": lambda part, p: part.into(p), **freeform.FUNCTIONS,
 }
 NODES = (ast.Expression, ast.BinOp, ast.UnaryOp, ast.Call, ast.Name, ast.Load, ast.Constant,

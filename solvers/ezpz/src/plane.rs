@@ -3,8 +3,10 @@ mod arm_stretched_dragged;
 mod belt_edited;
 mod butterfly_dragged;
 mod chain_curled_edited;
+mod circles_in_the_gaps;
 mod coin_between_three;
 mod ellipse_in_a_corner;
+mod ellipse_in_a_pentagon;
 mod elliptical_gears;
 mod four_bar;
 mod four_bar_counted;
@@ -14,6 +16,7 @@ mod incircle;
 mod jansen_leg;
 mod line_touching_two_conics;
 mod malfatti;
+mod malfatti_from_the_wrong_corners;
 mod pappus_counted;
 mod peaucellier;
 mod right_triangle_agrees;
@@ -22,6 +25,7 @@ mod rods_straight_counted;
 mod rounded_rectangle_dragged;
 mod saw_blade_dragged;
 mod shape_scaled_between_walls;
+mod sixteen_bars_moving;
 mod square_braced_counted;
 mod steiner_chain;
 mod steiner_chain_counted;
@@ -42,8 +46,10 @@ pub fn case(id: &str) -> Option<Case> {
         "plane/belt-edited" => Case::Solve(belt_edited::state),
         "plane/butterfly-dragged" => Case::Solve(butterfly_dragged::state),
         "plane/chain-curled-edited" => Case::Solve(chain_curled_edited::state),
+        "plane/circles-in-the-gaps" => Case::Solve(circles_in_the_gaps::state),
         "plane/coin-between-three" => Case::Solve(coin_between_three::state),
         "plane/ellipse-in-a-corner" => Case::Solve(ellipse_in_a_corner::state),
+        "plane/ellipse-in-a-pentagon" => Case::Solve(ellipse_in_a_pentagon::state),
         "plane/elliptical-gears" => Case::Solve(elliptical_gears::state),
         "plane/four-bar" => Case::Solve(four_bar::state),
         "plane/four-bar-counted" => Case::Diagnose(four_bar_counted::state),
@@ -53,6 +59,7 @@ pub fn case(id: &str) -> Option<Case> {
         "plane/jansen-leg" => Case::Solve(jansen_leg::state),
         "plane/line-touching-two-conics" => Case::Solve(line_touching_two_conics::state),
         "plane/malfatti" => Case::Solve(malfatti::state),
+        "plane/malfatti-from-the-wrong-corners" => Case::Solve(malfatti_from_the_wrong_corners::state),
         "plane/pappus-counted" => Case::Diagnose(pappus_counted::state),
         "plane/peaucellier" => Case::Solve(peaucellier::state),
         "plane/right-triangle-agrees" => Case::Diagnose(right_triangle_agrees::state),
@@ -61,6 +68,7 @@ pub fn case(id: &str) -> Option<Case> {
         "plane/rounded-rectangle-dragged" => Case::Solve(rounded_rectangle_dragged::state),
         "plane/saw-blade-dragged" => Case::Solve(saw_blade_dragged::state),
         "plane/shape-scaled-between-walls" => Case::Solve(shape_scaled_between_walls::state),
+        "plane/sixteen-bars-moving" => Case::Solve(sixteen_bars_moving::state),
         "plane/square-braced-counted" => Case::Diagnose(square_braced_counted::state),
         "plane/steiner-chain" => Case::Solve(steiner_chain::state),
         "plane/steiner-chain-counted" => Case::Diagnose(steiner_chain_counted::state),

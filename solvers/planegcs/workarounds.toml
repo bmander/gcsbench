@@ -2,3 +2,4 @@
 "plane/saw-blade-dragged" = "no pattern: each tip is as far from the one before it as from the center"
 "plane/shape-scaled-between-walls" = "no scalable set: each point is held by its angles at A and B"
 "plane/elliptical-gears" = "it has ellipses that touch, and no rolling: where the two touch, each is taken for the other's mirror image, and only their foci are drawn"
+"plane/roller-on-a-tangent-cam" = "a contact is on one curve: the outline's arcs and flanks are drawn as one NURBS curve"

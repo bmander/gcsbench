@@ -3,3 +3,4 @@
 "plane/blend-without-a-jerk" = "its splines are cubic, and it has no constraint on how fast a curvature changes"
 "plane/coins-touching-three-counted" = "it finds one solution, near where it starts, and does not count them"
 "assembly/bump-rolled-on-a-bump" = "it rolls circles on one another, and not surfaces"
+"assembly/geneva-wheel" = "its joints hold all the time, and none takes hold and lets go"

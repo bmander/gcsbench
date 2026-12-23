@@ -27,3 +27,6 @@
 "assembly/bump-rolled-on-a-bump" = "it has no surface but a plane"
 "space/ruling-of-a-developable" = "its one spline is a cubic Bézier curve that other curves can touch only at its ends"
 "assembly/blocks-pushed-dragged" = "its dimensions are equalities: it has no limits"
+"assembly/geneva-wheel" = "it has points, lines and planes, and no solids that touch"
+"plane/roller-on-a-tangent-cam" = "a tangency is to one circle or one line: none slides from an arc to a line"
+"plane/barge-with-a-moving-load" = "it has no area and no center of mass"

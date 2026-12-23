@@ -1,0 +1,187 @@
+// Each facet is an instance standing in a frame of its own; each hinge is what it holds.
+unit mm
+use std
+
+w := 101.20856593638351
+
+component Right() {
+  in std.top {
+    right := point
+    fix((20, 0)) right
+    over := point
+    fix((30, 10 * sqrt(3))) over
+    back := point
+    fix((10, 10 * sqrt(3))) back
+  }
+}
+component Left() {
+  in std.top {
+    right := point
+    fix((20, 0)) right
+    over := point
+    fix((10, 10 * sqrt(3))) over
+    back := point
+    fix((-10, 10 * sqrt(3))) back
+  }
+}
+f0 := Right()
+f1 := Left()
+f2 := Right()
+f3 := Left()
+f4 := Right()
+f5 := Left()
+f6 := Right()
+f7 := Left()
+f8 := Right()
+f9 := Left()
+f10 := Right()
+f11 := Left()
+f12 := Right()
+f13 := Left()
+f14 := Right()
+f15 := Left()
+f16 := Right()
+f17 := Left()
+f18 := Right()
+f19 := Left()
+f20 := Right()
+f21 := Left()
+f22 := Right()
+f23 := Left()
+f24 := Right()
+f25 := Left()
+f26 := Right()
+f27 := Left()
+f28 := Right()
+f29 := Left()
+f30 := Right()
+f31 := Left()
+f32 := Right()
+f33 := Left()
+f34 := Right()
+f35 := Left()
+f0.std.origin coincident std.origin
+f5.right coincident std.x
+std.origin distance(w, along: std.x) f5.right
+f24.std.origin coincident std.top
+// hinged side to side, and front to back
+f1.std.origin coincident f0.right
+f1.back coincident f0.over
+f2.std.origin coincident f1.right
+f2.back coincident f1.over
+f3.std.origin coincident f2.right
+f3.back coincident f2.over
+f4.std.origin coincident f3.right
+f4.back coincident f3.over
+f5.std.origin coincident f4.right
+f5.back coincident f4.over
+f7.std.origin coincident f6.right
+f7.back coincident f6.over
+f8.std.origin coincident f7.right
+f8.back coincident f7.over
+f9.std.origin coincident f8.right
+f9.back coincident f8.over
+f10.std.origin coincident f9.right
+f10.back coincident f9.over
+f11.std.origin coincident f10.right
+f11.back coincident f10.over
+f13.std.origin coincident f12.right
+f13.back coincident f12.over
+f14.std.origin coincident f13.right
+f14.back coincident f13.over
+f15.std.origin coincident f14.right
+f15.back coincident f14.over
+f16.std.origin coincident f15.right
+f16.back coincident f15.over
+f17.std.origin coincident f16.right
+f17.back coincident f16.over
+f19.std.origin coincident f18.right
+f19.back coincident f18.over
+f20.std.origin coincident f19.right
+f20.back coincident f19.over
+f21.std.origin coincident f20.right
+f21.back coincident f20.over
+f22.std.origin coincident f21.right
+f22.back coincident f21.over
+f23.std.origin coincident f22.right
+f23.back coincident f22.over
+f25.std.origin coincident f24.right
+f25.back coincident f24.over
+f26.std.origin coincident f25.right
+f26.back coincident f25.over
+f27.std.origin coincident f26.right
+f27.back coincident f26.over
+f28.std.origin coincident f27.right
+f28.back coincident f27.over
+f29.std.origin coincident f28.right
+f29.back coincident f28.over
+f31.std.origin coincident f30.right
+f31.back coincident f30.over
+f32.std.origin coincident f31.right
+f32.back coincident f31.over
+f33.std.origin coincident f32.right
+f33.back coincident f32.over
+f34.std.origin coincident f33.right
+f34.back coincident f33.over
+f35.std.origin coincident f34.right
+f35.back coincident f34.over
+f6.std.origin coincident f0.back
+f6.right coincident f0.over
+f7.std.origin coincident f1.back
+f7.right coincident f1.over
+f8.std.origin coincident f2.back
+f8.right coincident f2.over
+f9.std.origin coincident f3.back
+f9.right coincident f3.over
+f10.std.origin coincident f4.back
+f10.right coincident f4.over
+f11.std.origin coincident f5.back
+f11.right coincident f5.over
+f12.std.origin coincident f6.back
+f12.right coincident f6.over
+f13.std.origin coincident f7.back
+f13.right coincident f7.over
+f14.std.origin coincident f8.back
+f14.right coincident f8.over
+f15.std.origin coincident f9.back
+f15.right coincident f9.over
+f16.std.origin coincident f10.back
+f16.right coincident f10.over
+f17.std.origin coincident f11.back
+f17.right coincident f11.over
+f18.std.origin coincident f12.back
+f18.right coincident f12.over
+f19.std.origin coincident f13.back
+f19.right coincident f13.over
+f20.std.origin coincident f14.back
+f20.right coincident f14.over
+f21.std.origin coincident f15.back
+f21.right coincident f15.over
+f22.std.origin coincident f16.back
+f22.right coincident f16.over
+f23.std.origin coincident f17.back
+f23.right coincident f17.over
+f24.std.origin coincident f18.back
+f24.right coincident f18.over
+f25.std.origin coincident f19.back
+f25.right coincident f19.over
+f26.std.origin coincident f20.back
+f26.right coincident f20.over
+f27.std.origin coincident f21.back
+f27.right coincident f21.over
+f28.std.origin coincident f22.back
+f28.right coincident f22.over
+f29.std.origin coincident f23.back
+f29.right coincident f23.over
+f30.std.origin coincident f24.back
+f30.right coincident f24.over
+f31.std.origin coincident f25.back
+f31.right coincident f25.over
+f32.std.origin coincident f26.back
+f32.right coincident f26.over
+f33.std.origin coincident f27.back
+f33.right coincident f27.over
+f34.std.origin coincident f28.back
+f34.right coincident f28.over
+f35.std.origin coincident f29.back
+f35.right coincident f29.over

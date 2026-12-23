@@ -35,11 +35,12 @@ const DRAGGED: [(&str, &str); 14] =
 const FROM_ABOVE: [&str; 2] = ["space/rod-over-hills-dragged", "assembly/crane-trolley-dragged"];
 
 /// The cases that ask what is wrong with a sketch, not where it stands.
-const DIAGNOSED: [&str; 12] =
+const DIAGNOSED: [&str; 13] =
     ["plane/four-bar-counted", "plane/right-triangle-agrees", "plane/right-triangle-conflicts",
      "plane/steiner-chain-counted", "plane/pappus-counted", "plane/square-braced-counted",
      "space/double-banana-counted", "assembly/bennett-counted", "assembly/door-counted",
-     "plane/rods-straight-counted", "assembly/kaleidocycle-counted", "plane/triangle-that-cannot-be"];
+     "plane/rods-straight-counted", "assembly/kaleidocycle-counted", "plane/triangle-that-cannot-be",
+     "space/shaky-icosahedron-counted"];
 
 fn main() {
     let asked = std::env::args().nth(1).unwrap_or_default();
@@ -283,10 +284,12 @@ fn numbered(name: &str) -> Option<(&str, usize)> {
     Some((base, k.parse().ok()?))
 }
 
-/// A case's number, `r` or `r1`: the radius of the drawing's `coin` or its one circle, or of its `c[0]`.
+/// A case's number, `r` or `r1`: the radius of the drawing's `coin` or its one circle, or of its `c[0]`; from
+/// `r0` on, of its `coin[0]`.
 fn radius(made: &Elaborated, name: &str) -> u32 {
     let circle = match numbered(name) {
-        Some((_, k)) => drawn(made, &format!("c{k}")),
+        Some((_, k)) => made.map.entity_path(&made.sketch, &format!("coin[{k}]"))
+            .or_else(|| drawn(made, &format!("c{k}"))),
         None => made.map.ent_named("coin")
             .or_else(|| made.map.of_entity.keys().find(|e| e.kind == EntKind::Circle).copied()),
     };
