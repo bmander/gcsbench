@@ -207,6 +207,12 @@ def curvature(c, p):
     return (k if len(d) == 2 else length(k)) / length(d) ** 3
 
 
+def quickening(c, p):
+    """How fast the curvature of a curve in the plane changes along it at `p`."""
+    _, d, e, f = c.rates(c.place(p), 3)
+    return cross(d, f) / length(d) ** 4 - 3 * cross(d, e) * dot(d, e) / length(d) ** 6
+
+
 def binormal(c, p):
     """The direction square to the plane a curve in space keeps nearest to at `p`."""
     _, d, e = c.rates(c.place(p), 2)
@@ -269,4 +275,5 @@ def made(table, scope, evaluate):
 
 
 FUNCTIONS = {"curve": curve, "patch": patch, "nearest": nearest, "tangent": tangent, "normal": normal,
-             "binormal": binormal, "curvature": curvature, "curvatures": curvatures, "span": span}
+             "binormal": binormal, "curvature": curvature, "curvatures": curvatures, "span": span,
+             "quickening": quickening}

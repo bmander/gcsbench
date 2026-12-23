@@ -1,3 +1,6 @@
 "plane/rounded-rectangle-dragged" = "no tangent for an arc: the radius to each of its ends is square to the side there"
 "plane/belt-edited" = "no tangent for an arc: the radius to each of its ends is square to the run there"
 "plane/ellipse-in-a-corner" = "no ellipse: its foci, the feet of the squares from them to the sides, and one focus's mirror images"
+"plane/triangle-by-equations" = "no equations: the lengths are laid end to end along lines, each made equal to its side"
+"plane/line-touching-two-conics" = "no conics: the foci, and their mirror images in the line"
+"plane/saw-blade-dragged" = "no pattern: each tip is as far from the one before it as from the center"

@@ -19,7 +19,7 @@ NEAR = 1e-3
 # and where it is dragged: the pointer is a wish, which many solvers meet only nearly
 NEAR_DRAGGED = 1e-2
 # a condition that reads the first and none of the second is of directions alone
-DIRECTIONS = r"\b(along|angle|tangent|normal|binormal)\("
+DIRECTIONS = r"\b(along|angle|tangent|normal|binormal|phase)\("
 LENGTHS = r"\b(at|dist|off|nearest|span)\("
 
 
@@ -111,7 +111,7 @@ class Case:
 
     def misses(self, values, s):
         """Each condition, with how far it is from holding: a length over the case's size, a curvature
-        times it, or a pure number where the condition is of directions alone."""
+        times it, its rate along the curve times its square, or a pure number where the condition is of directions alone."""
         scope = {**self.scope(s), **values}
         self.shape(scope, set(values))
         for text in self.holds:
@@ -119,7 +119,9 @@ class Case:
             miss = evaluate(left, scope) - evaluate(right, scope)
             miss = max(0.0, -miss) if sign == ">=" else abs(miss) if isinstance(miss, (int, float)) \
                 else max(map(abs, miss))
-            if re.search(r"\bcurvatures?\(", text) and not re.search(LENGTHS, text):
+            if "quickening(" in text:
+                yield text, miss * self.size ** 2
+            elif re.search(r"\bcurvatures?\(", text) and not re.search(LENGTHS, text):
                 yield text, miss * self.size
             elif re.search(DIRECTIONS, text) and not re.search(LENGTHS, text):
                 yield text, miss
@@ -186,27 +188,39 @@ class Case:
 
 
 def repeated(meta):
-    """The header with what its [repeat] table says written out. `[repeat]` gives a letter and how many
-    times, `i = 20`; an entry with braces in it is then written once for each i from 0, the arithmetic
-    in the braces worked out: `P{2*i+1}`. Neighboring entries with braces are repeated together, so
-    that each round can use the one before."""
-    (letter, count), = meta.get("repeat", {"i": 0}).items()
+    """The header with what its [repeat] table says written out. `[repeat]` gives letters and how many
+    times each, `i = 20`; an entry with a letter in braces is then written once for each i from 0, the
+    arithmetic in the braces worked out: `P{2*i+1}`. Neighboring entries of one letter are repeated
+    together, so that each round can use the one before."""
+    counts = meta.get("repeat", {})
 
-    def written(x, i):
+    def texts(x):
+        if isinstance(x, (dict, list)):
+            return [t for v in (x.items() if isinstance(x, dict) else x) for t in texts(list(v) if isinstance(v, tuple) else v)]
+        return [x] if isinstance(x, str) else []
+
+    def letter(x):
+        """The letter an entry is written out by, or None."""
+        found = {n for text in texts(x) for braces in re.findall(r"\{(.*?)\}", text)
+                 for n in names_in(braces)} & counts.keys()
+        if len(found) > 1:
+            raise ValueError(f"{x} is repeated by {' and '.join(sorted(found))}")
+        return found.pop() if found else None
+
+    def written(x, by, i):
         if isinstance(x, str):
-            return re.sub(r"\{(.*?)\}", lambda m: str(int(evaluate(m[1], {letter: i}))), x)
+            return re.sub(r"\{(.*?)\}", lambda m: str(int(evaluate(m[1], {by: i}))), x)
         if isinstance(x, list):
-            return [written(v, i) for v in x]
+            return [written(v, by, i) for v in x]
         if isinstance(x, dict):
-            return {written(k, i): written(v, i) for k, v in x.items()}
+            return {written(k, by, i): written(v, by, i) for k, v in x.items()}
         return x
 
     def spread(entries):
-        entries = list(entries)
         out = []
-        for braced, run in groupby(entries, key=lambda e: written(e, 0) != e):
+        for by, run in groupby(entries, key=letter):
             run = list(run)
-            out += [written(e, i) for i in range(count) for e in run] if braced else run
+            out += [written(e, by, i) for i in range(counts[by]) for e in run] if by else run
         return out
 
     out = {}

@@ -22,15 +22,16 @@ use std::io::BufRead;
 use std::time::Instant;
 
 /// What the pointer pulls, in the cases that have one.
-const DRAGGED: [(&str, &str); 10] =
+const DRAGGED: [(&str, &str); 12] =
     [("plane/two-bar-arm-dragged", "T"), ("plane/rounded-rectangle-dragged", "M"),
      ("plane/arm-stretched-dragged", "T"), ("plane/trammel-dragged", "T"),
      ("plane/rod-against-a-stop-dragged", "P"), ("space/rod-over-hills-dragged", "P"),
      ("space/rod-on-two-wires-dragged", "P"), ("assembly/sarrus-dragged", "grip of top"),
-     ("assembly/lamp-dragged", "bulb of head"), ("assembly/scissor-lift-dragged", "grip of platform")];
+     ("assembly/lamp-dragged", "bulb of head"), ("plane/saw-blade-dragged", "T[0]"),
+     ("assembly/crane-trolley-dragged", "hook of trolley"), ("assembly/scissor-lift-dragged", "grip of platform")];
 
 /// The cases a hand would drag in looking straight down, as at a map.
-const FROM_ABOVE: [&str; 1] = ["space/rod-over-hills-dragged"];
+const FROM_ABOVE: [&str; 2] = ["space/rod-over-hills-dragged", "assembly/crane-trolley-dragged"];
 
 /// The cases that ask what is wrong with a sketch, not where it stands.
 const DIAGNOSED: [&str; 11] =

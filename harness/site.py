@@ -162,7 +162,7 @@ def scene(case, listed):
 
     # a circle's radius that the case sends, and the solver need not say
     given = [r for _, r in case.meta.get("draw", {}).get("circles", []) if r in case.sends]
-    shapes = {name: {"poles": None if names else table["poles"], "weights": table.get("weights"),
+    shapes = {name: {"poles": None if names else table["poles"], "weights": table.get("weights"), "pipe": table.get("pipe"),
                      "degrees": table.get("degrees") or [table["degree"]],
                      "knots": knots(table), "on": table.get("on")}
               for name, (table, names) in case.shapes.items() if not table.get("hidden")}

@@ -17,3 +17,6 @@
 "space/tripod-nearly-flat" = "no points: the top is a part that may turn as it likes"
 "space/rod-on-two-wires-dragged" = "no points and no drag in pyondsel: each end is a part, and one is held to the pointer by a ball joint"
 "assembly/sarrus-dragged" = "no drag in pyondsel: the top is held to the pointer by a ball joint"
+"plane/turning-squares" = "no points: each square is a rigid plate"
+"space/mast-on-the-survey-grid" = "no points: each is a part that may turn as it likes"
+"assembly/screw-jack" = "its screw joint stops with \"To be implemented\": the nuts are put where the screw's angle has them on the thread"

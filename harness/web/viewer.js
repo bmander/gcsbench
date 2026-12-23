@@ -64,19 +64,21 @@ controls.addEventListener('change', render);
 /** Past this many points their names and dots would cover the figure. */
 const named = Object.keys(scene.truth[0]).length <= 30;
 
-/** A circle's radius: a number the solver finds, by its name, or one the case gives. */
-function radiusOf(at, r) {
-  return typeof r === 'number' ? r : at[r][0];
+/** The radius of a circle or a ball about `c`: a number the solver finds, by its name, a point it goes
+ * through, or a number the case gives. */
+function radiusOf(at, r, c) {
+  if (typeof r === 'number') return r;
+  return at[r].length === 1 ? at[r][0] : place(at[r]).distanceTo(traced(at, c));
 }
 
 function reach(at) {
   for (const [c, r] of scene.draw.circles ?? []) {
-    const wide = radiusOf(at, r);
+    const wide = radiusOf(at, r, c);
     if (typeof c !== 'string') continue; // a circle that is held may be far larger than the figure
     for (const way of [-wide, wide]) bounds.expandByPoint(place(at[c]).add(new THREE.Vector3(way, way, 0)));
   }
   for (const [c, r] of scene.draw.balls ?? []) {
-    const wide = radiusOf(at, r);
+    const wide = radiusOf(at, r, c);
     for (const way of [-wide, wide]) bounds.expandByPoint(place(at[c]).add(new THREE.Vector3(way, way, way)));
   }
   for (const [name, v] of Object.entries(at)) {
@@ -94,8 +96,10 @@ function corners(part) {
   });
 }
 
+/** A point as it is drawn: from the case's `about`, if it says one, since a graphics card has seven digits. */
 function place(v) {
-  return new THREE.Vector3(v[0], v[1], v[2] ?? 0);
+  const [x, y, z] = scene.draw.about ?? [0, 0, 0];
+  return new THREE.Vector3(v[0] - x, v[1] - y, (v[2] ?? 0) - z);
 }
 
 function pose([x, y, z, qw, qx, qy, qz]) {
@@ -162,6 +166,10 @@ function still() {
 function freeform(name, moving, on, tone, width, opacity, colour) {
   const rows = sampled(name, moving);
   for (const row of rows) for (const p of row) p.applyMatrix4(on);
+  if (rows.length === 1 && scene.shapes[name].pipe) {
+    const pipe = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rows[0]), 96, scene.shapes[name].pipe, 32);
+    drawn.add(new THREE.Mesh(pipe, new THREE.MeshLambertMaterial({ color: colour, transparent: true, opacity: 0.5 })));
+  }
   if (rows.length === 1) return polyline(rows[0], tone, width, opacity);
   const [n, m] = [rows.length, rows[0].length];
   const geometry = new THREE.BufferGeometry().setFromPoints(rows.flat());
@@ -220,12 +228,12 @@ function figure(at, ghost, moving) {
   for (const [a, b] of scene.draw.lines ?? []) polyline([traced(at, a), traced(at, b)], tone, width, opacity);
   for (const [c, r] of scene.draw.circles ?? []) {
     const o = traced(at, c);
-    const wide = radiusOf(at, r);
+    const wide = radiusOf(at, r, c);
     polyline(Array.from({ length: 97 }, (_, i) => new THREE.Vector3(
       o.x + wide * Math.cos(i * Math.PI / 48), o.y + wide * Math.sin(i * Math.PI / 48), o.z)), tone, width, opacity);
   }
   for (const [c, r] of scene.draw.balls ?? []) {
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(radiusOf(at, r), 32, 20), new THREE.MeshLambertMaterial({
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(radiusOf(at, r, c), 32, 20), new THREE.MeshLambertMaterial({
       color: ghost ? ink('--muted') : PARTS()[0], transparent: true, opacity: ghost ? 0.25 : 0.7, depthWrite: !ghost }));
     ball.position.copy(place(at[c]));
     drawn.add(ball);

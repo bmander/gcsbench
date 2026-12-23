@@ -23,3 +23,7 @@
 "assembly/door-counted" = "no rigid part: a free workplane, and points off it held square to it"
 "plane/ellipse-in-a-corner" = "no ellipse: its foci, the feet of the squares from them to the sides, and one focus's mirror images"
 "space/ball-among-four" = "no surface but a plane: a radius drawn to each, as long as the drop to the plane"
+"plane/triangle-by-equations" = "no equations: the lengths are laid end to end along lines, each made equal to its side"
+"plane/line-touching-two-conics" = "no conics: the foci, and their mirror images in the line"
+"plane/saw-blade-dragged" = "no pattern: each tip is as far from the one before it as from the center"
+"assembly/screw-jack" = "no rigid part and no screw: free workplanes, and the nuts put where the screw's angle has them on the thread"

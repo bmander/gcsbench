@@ -19,21 +19,21 @@ dash means that none of the sources says it in so many words.
 | asked | says so | cases |
 |---|---|---|
 | points, lines, circles; distance, angle, radius, parallel, perpendicular, tangent, concentric | D-Cubed [1], C3D [2] | [triangle-from-sides](../cases/plane/triangle-from-sides.md), [incircle](../cases/plane/incircle.md), [malfatti](../cases/plane/malfatti.md), [coin-between-three](../cases/plane/coin-between-three.md), [truss-edited](../cases/plane/truss-edited.md), [rounded-rectangle-dragged](../cases/plane/rounded-rectangle-dragged.md) |
-| ellipses and conics | D-Cubed [1] | [ellipse-in-a-corner](../cases/plane/ellipse-in-a-corner.md); a parabola or hyperbola to come |
+| ellipses and conics | D-Cubed [1] | [ellipse-in-a-corner](../cases/plane/ellipse-in-a-corner.md), [line-touching-two-conics](../cases/plane/line-touching-two-conics.md) |
 | splines, tangent to other curves | D-Cubed [1] | [coin-between-curves](../cases/plane/coin-between-curves.md), [cam-with-a-drawn-profile](../cases/plane/cam-with-a-drawn-profile.md) |
 | the length of a curve | D-Cubed [1], C3D [2] | [cable-lengthened](../cases/plane/cable-lengthened.md), [belt-edited](../cases/plane/belt-edited.md) |
 | G2 where curves join | C3D [2] | [road-blend](../cases/plane/road-blend.md) |
-| G3 where curves join | D-Cubed [3] | to come |
-| splines through given points, with given directions and derivatives | D-Cubed [4], C3D [2] | to come |
+| G3 where curves join | D-Cubed [3] | [blend-without-a-jerk](../cases/plane/blend-without-a-jerk.md) |
+| splines through given points, with given directions and derivatives | D-Cubed [4], C3D [2] | [curve-through-points-edited](../cases/plane/curve-through-points-edited.md) |
 | offset curves, and equal distances between them | D-Cubed [5], C3D [2] | to come |
-| equal lengths, radii and distances, and lengths of different kinds made equal | D-Cubed [1], [6] | to come |
-| symmetry, midpoint and patterns | D-Cubed [1], [5] | to come |
-| equations between dimensions | D-Cubed [1], C3D [2], LGS [7] | to come |
+| equal lengths, radii and distances, and lengths of different kinds made equal | D-Cubed [1], [6] | [strip-bent-halfway](../cases/plane/strip-bent-halfway.md) |
+| symmetry, midpoint and patterns | D-Cubed [1], [5] | [saw-blade-dragged](../cases/plane/saw-blade-dragged.md); symmetry to come |
+| equations between dimensions | D-Cubed [1], C3D [2], LGS [7] | [triangle-by-equations](../cases/plane/triangle-by-equations.md) |
 | dimensions with limits | C3D [2] (interval dimensions) | [rod-against-a-stop-dragged](../cases/plane/rod-against-a-stop-dragged.md) |
-| the area inside a profile, and its perimeter | D-Cubed's PGM [1] | to come |
+| the area inside a profile, and its perimeter | D-Cubed's PGM [1] | [profile-of-a-given-area](../cases/plane/profile-of-a-given-area.md) |
 | rigid and scalable sets | D-Cubed [8] | to come |
 | what is free, said twice or in conflict | C3D [2], LGS [7] | [four-bar-counted](../cases/plane/four-bar-counted.md), [steiner-chain-counted](../cases/plane/steiner-chain-counted.md), [rods-straight-counted](../cases/plane/rods-straight-counted.md), [double-banana-counted](../cases/space/double-banana-counted.md), [right-triangle-agrees](../cases/plane/right-triangle-agrees.md), [right-triangle-conflicts](../cases/plane/right-triangle-conflicts.md) |
-| large sketches, solved where they change | D-Cubed [9] | [girder-curled](../cases/plane/girder-curled.md), [chain-curled-edited](../cases/plane/chain-curled-edited.md); hundreds of parts to come |
+| large sketches, solved where they change | D-Cubed [9] | [girder-curled](../cases/plane/girder-curled.md), [chain-curled-edited](../cases/plane/chain-curled-edited.md), [turning-squares](../cases/plane/turning-squares.md) |
 | linkages, driven by an angle | – | [four-bar](../cases/plane/four-bar.md), [peaucellier](../cases/plane/peaucellier.md), [jansen-leg](../cases/plane/jansen-leg.md), [steiner-chain](../cases/plane/steiner-chain.md) |
 | dragging | D-Cubed [1], [6], [8] | [two-bar-arm-dragged](../cases/plane/two-bar-arm-dragged.md), [arm-stretched-dragged](../cases/plane/arm-stretched-dragged.md), [trammel-dragged](../cases/plane/trammel-dragged.md) |
 
@@ -45,10 +45,10 @@ dash means that none of the sources says it in so many words.
 | spheres, cylinders, cones and tori, tangent to one another | D-Cubed [1] | [ball-among-four](../cases/space/ball-among-four.md) |
 | spline curves, and lengths along them | D-Cubed [1] | [bead-along-a-wire](../cases/space/bead-along-a-wire.md) |
 | spline surfaces | D-Cubed [1] | [line-touching-a-surface](../cases/space/line-touching-a-surface.md), [plane-touching-a-surface](../cases/space/plane-touching-a-surface.md), [ball-over-hills](../cases/space/ball-over-hills.md), [rod-over-hills-dragged](../cases/space/rod-over-hills-dragged.md) |
-| swept and general parametric surfaces | D-Cubed [1] | to come |
+| swept and general parametric surfaces | D-Cubed [1] | [plane-on-a-bent-pipe](../cases/space/plane-on-a-bent-pipe.md) |
 | dragging in space | – | [rod-on-two-wires-dragged](../cases/space/rod-on-two-wires-dragged.md) |
-| limits | D-Cubed [1] (bounded dimensions) | to come |
-| accuracy far from the origin | D-Cubed [10] | to come |
+| limits | D-Cubed [1] (bounded dimensions) | [crane-trolley-dragged](../cases/assembly/crane-trolley-dragged.md) |
+| accuracy far from the origin | D-Cubed [10] | [mast-on-the-survey-grid](../cases/space/mast-on-the-survey-grid.md) |
 
 ### Assemblies
 
@@ -58,7 +58,7 @@ dash means that none of the sources says it in so many words.
 | mechanisms, driven | D-Cubed [1] | [slider-crank](../cases/assembly/slider-crank.md), [universal-joint](../cases/assembly/universal-joint.md), [delta-robot](../cases/assembly/delta-robot.md), [telescope-near-zenith](../cases/assembly/telescope-near-zenith.md) |
 | parts dragged | – | [lamp-dragged](../cases/assembly/lamp-dragged.md), [sarrus-dragged](../cases/assembly/sarrus-dragged.md), [scissor-lift-dragged](../cases/assembly/scissor-lift-dragged.md) |
 | cams | C3D [2] | [barrel-cam](../cases/assembly/barrel-cam.md) |
-| gears, rack and pinion, screws | C3D [2] (gears and rack) | to come |
+| gears, rack and pinion, screws | C3D [2] (gears and rack) | [planetary-gears](../cases/assembly/planetary-gears.md), [screw-jack](../cases/assembly/screw-jack.md) |
 | patterns of parts | C3D [2] | to come |
 | parts that touch, slide and part again | D-Cubed's AEM [1] | to come |
 
@@ -73,14 +73,14 @@ None of the sources below mentions these. That is not proof that no solver does 
 | one plane touching several freeform surfaces | six unknown contact parameters, settled together | [plane-on-three-surfaces](../cases/space/plane-on-three-surfaces.md) |
 | a part standing on a freeform surface | several contacts on one rigid part | [stool-on-uneven-ground](../cases/assembly/stool-on-uneven-ground.md) |
 | a freeform part held square to a tool along a path | five axes that must stay on one branch | [five-axis-mill](../cases/assembly/five-axis-mill.md) |
-| a mechanism that moves though counting says it cannot | the constraints depend on one another at every pose | [bennett-linkage](../cases/assembly/bennett-linkage.md), [kaleidocycle](../cases/assembly/kaleidocycle.md), [sarrus-dragged](../cases/assembly/sarrus-dragged.md) |
+| a mechanism that moves though counting says it cannot | the constraints depend on one another at every pose | [turning-squares](../cases/plane/turning-squares.md), [bennett-linkage](../cases/assembly/bennett-linkage.md), [kaleidocycle](../cases/assembly/kaleidocycle.md), [sarrus-dragged](../cases/assembly/sarrus-dragged.md) |
 | motion past a near-singular pose | two branches almost meet | [four-bar-nearly-folding](../cases/plane/four-bar-nearly-folding.md), [tripod-nearly-flat](../cases/space/tripod-nearly-flat.md), [kaleidocycle](../cases/assembly/kaleidocycle.md) |
-| dragging against a limit | the answer is the nearest place allowed, not a failure | [rod-against-a-stop-dragged](../cases/plane/rod-against-a-stop-dragged.md) |
+| dragging against a limit | the answer is the nearest place allowed, not a failure | [rod-against-a-stop-dragged](../cases/plane/rod-against-a-stop-dragged.md), [crane-trolley-dragged](../cases/assembly/crane-trolley-dragged.md) |
 | a theorem seen as redundant, not as conflict | rounding makes the two look alike | [pappus-counted](../cases/plane/pappus-counted.md), [square-braced-counted](../cases/plane/square-braced-counted.md) |
-| the least or greatest curvature of a surface given at a point | second derivatives in two directions | to come |
+| the least or greatest curvature of a surface given at a point | second derivatives in two directions | [largest-cutter](../cases/space/largest-cutter.md) |
 | a developable strip between two curves | one tangent plane along each ruling | to come |
 | two freeform surfaces rolling on each other | contact, and no slip | to come |
-| volume or a center of mass as a dimension | an integral over the whole figure | to come |
+| volume or a center of mass as a dimension | an integral over the whole figure | [plate-balanced-on-a-pin](../cases/plane/plate-balanced-on-a-pin.md) |
 | every solution, or proof that there is none | a local solver finds one | to come |
 
 ## Sources
