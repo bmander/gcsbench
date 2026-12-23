@@ -44,6 +44,7 @@ def esc(x):
 def nav(up="", here=None):
     """The links at the head of a page, `up` the way from it to the site's root."""
     links = [(f"{up}index.html", "gcsbench"), (f"{up}explore.html", "Cases"),
+             (f"{up}performance.html", "Performance"),
              (f"{REPO}/blob/main/SPEC.md", "Rules"), (REPO, "Source")]
     return "<nav class=top>" + "".join(
         f"<a href='{to}'{' aria-current=page' if to == here else ''}>{name}</a>"
@@ -94,7 +95,7 @@ def board_data(suite, listed):
     """Everything the board's own pages show, as one JSON object: `categories`, every case, every
     solver in solvers.json with what it says of it and, for those with results, by the solver's
     name a list for each thing in `cases`' order: its `outcomes` and `why`; the time over all of a
-    case's frames (`seconds`) and the median of a frame (`frame`); the runner's peak memory in
+    case's frames (`seconds`), the median of a frame (`frame`) and the `slowest`; the runner's peak memory in
     megabytes (`mb`); its `workaround` and `elegance` notes; the lines of code of its
     implementation (`loc`); and, of a motion or an edit, the outcome at each number of frames tried,
     fewest first (`ladder`), and the `fewest` from which all pass. null, or '' for a text, where
@@ -108,10 +109,11 @@ def board_data(suite, listed):
                for r in rows]
         results[s["name"]] = {
             "version": said["version"], "run": said["date"], "host": said["host"],
-            "binary": said.get("binary"),
+            "binary": {**said.get("binary", {}), "of": s.get("binary", [])},
             "outcomes": [r["outcome"] for r in rows], "why": [r["why"] for r in rows],
             "seconds": [float(f"{sum(x):.4g}") if x else None for x in ran],
-            "frame": [r.get("seconds") for r in rows], "mb": [r.get("peak_mb") for r in rows],
+            "frame": [r.get("seconds") for r in rows],
+            "slowest": [r.get("slowest") for r in rows], "mb": [r.get("peak_mb") for r in rows],
             "workaround": [s["workarounds"].get(c.id, "") for c in suite],
             "elegance": [s["elegance"].get(c.id, "") for c in suite],
             "loc": [loc(*x) if x[0] else None for x in codes],

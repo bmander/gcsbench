@@ -117,7 +117,7 @@ function start(b) {
     <p class=muted>A cell's outcome links to the solver's answer; point at it for why, or how long
       it took. The other choices of <em>cells</em> show the median time of a frame, the most
       memory the run used, or the fewest frames from which every number tried passes, coloured by
-      outcome. † marks a result reached by working around something the solver lacks. Choose
+      outcome; <a href='performance.html'>Performance</a> compares the first two. † marks a result reached by working around something the solver lacks. Choose
       solvers above to compare only them: <em>where the shown solvers differ</em> then lists the
       cases they do not agree on.</p>`;
 

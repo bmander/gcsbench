@@ -27,7 +27,8 @@ function draw(b) {
       around something the solver lacks. <em>Mean</em> gives, over the cases it passes, the
       geometric mean of the median time of a frame, and under it that of the lines of code
       (comments and blank lines left out) of its implementations; <em>binary</em> is the size on
-      disk of the solver as it is run. Times are on ${esc(host)}, and those of a solver called
+      disk of the solver as it is run. <a href='performance.html'>Performance</a> has these in full.
+      Times are on ${esc(host)}, and those of a solver called
       through WebAssembly or Python include it, as its memory includes Node's or Python's.</p>
     <h2>Every case</h2>
     <p class=muted>All ${b.cases.length} cases, a column each, grouped by category; a row a solver.

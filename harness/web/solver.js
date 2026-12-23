@@ -102,7 +102,8 @@ function draw(b) {
       secondsText(timed.reduce((n, i) => n + s.seconds[i], 0))} over the frames of
       ${count(timed.length, 'case')}. The median case takes ${secondsText(median([...s.frame]))} a
       frame and ${megabytesText(median([...s.mb]))} at its peak. Loading the case is left out of
-      the time, and none of it is graded.</p>
+      the time, and none of it is graded. <a href='performance.html'>Performance</a> sets it beside
+      the other solvers'.</p>
       <div class=scroll><table><tr><th>slowest</th><th class=num>time a frame</th>
       <th class=num>all its frames</th><th class=num>memory</th><th>outcome</th></tr>${slowest.map((i) =>
       `<tr><td class=case>${link(i)}</td><td class=num data-v=${s.frame[i]}>${secondsText(s.frame[i])}</td>

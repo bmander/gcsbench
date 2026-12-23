@@ -54,7 +54,7 @@ export function placeTip(tip, event) {
 
 /** board.json, read: `cases` (in the board's order, each with its index `i`), `categories` (each
  * with its cases' indices), `solvers` (every one; those with results carry `outcomes`, `seconds`
- * (its time over all of a case's frames), `frame` (the median of a frame), `mb`, `why`,
+ * (its time over all of a case's frames), `frame` (the median of a frame), `slowest`, `mb`, `why`,
  * `workaround`, `elegance`, `loc`, `ladder` ([frames, outcome] at each number tried, fewest
  * first) and `fewest`, one entry a case, null where there is none) and `ran` (those with
  * results). */
