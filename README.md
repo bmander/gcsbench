@@ -17,7 +17,7 @@ the one that continues from the frame before. One that holds every condition in 
 configuration has **jumped**, an outcome of its own.
 
 [SPEC.md](SPEC.md) has the rules, and [docs/solvers.md](docs/solvers.md) which solvers are here and which
-are to come. This is a first slice: 16 cases and five solvers.
+are to come. This is a first slice: 26 cases and five solvers.
 
 ## Running it
 

@@ -102,6 +102,21 @@ def apex(a, b, ra, rb):
     return a + e * along + Vec((-e[1], e[0])) * math.sqrt(up)
 
 
+def summit(a, b, c, ra, rb, rc):
+    """The point in space `ra` from `a`, `rb` from `b` and `rc` from `c`, on the side from which a, b and
+    c run anticlockwise."""
+    x = unit(b - a)
+    z = unit(cross(x, c - a))
+    y = cross(z, x)
+    d, i, j = dist(a, b), dot(x, c - a), dot(y, c - a)
+    u = (ra * ra - rb * rb + d * d) / (2 * d)
+    v = (ra * ra - rc * rc + i * i + j * j - 2 * i * u) / (2 * j)
+    up = ra * ra - u * u - v * v
+    if up < 0:
+        raise ValueError("no tetrahedron has these edges")
+    return a + x * u + y * v + z * math.sqrt(up)
+
+
 def turn(v, axis, by):
     """`v` turned about the direction `axis` by the angle `by`, right-handed."""
     k = unit(axis)
@@ -131,11 +146,12 @@ FUNCTIONS = {
     "atan": math.atan, "atan2": math.atan2, "rad": math.radians, "deg": math.degrees,
     "x": lambda p: p[0], "y": lambda p: p[1], "z": lambda p: p[2],
     "dot": dot, "cross": cross, "len": length, "unit": unit, "dist": dist, "angle": angle,
-    "off": off, "apex": apex, "turn": turn, "frame": frame,
+    "off": off, "apex": apex, "summit": summit, "turn": turn, "frame": frame,
     "at": lambda part, *p: part.at(p), "along": lambda part, *v: part.along(v),
 }
 NODES = (ast.Expression, ast.BinOp, ast.UnaryOp, ast.Call, ast.Name, ast.Load, ast.Constant,
-         ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Pow, ast.USub, ast.UAdd, ast.List, ast.Tuple)
+         ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Mod, ast.Pow, ast.USub, ast.UAdd, ast.List,
+         ast.Tuple)
 
 
 class _Vectors(ast.NodeTransformer):

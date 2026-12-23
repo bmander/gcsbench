@@ -1,5 +1,6 @@
 //! What the cases share: the named variables, and the constraints of one frame.
-use ezpz::datatypes::inputs::{DatumCircle, DatumDistance, DatumLineSegment, DatumPoint};
+use ezpz::datatypes::AngleKind;
+use ezpz::datatypes::inputs::{DatumCircle, DatumCircularArc, DatumDistance, DatumLineSegment, DatumPoint};
 use ezpz::{Config, Constraint, ConstraintRequest, Id, IdGenerator, solve, solve_analysis};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -9,6 +10,9 @@ pub struct Sketch {
     pub sent: Value,
     start: Value,
     ids: BTreeMap<String, Vec<Id>>,
+    /// The radii of circles whose size the case gives, which are none of the names it asks about.
+    given: BTreeMap<u64, Id>,
+    next: IdGenerator,
     guesses: Vec<(Id, f64)>,
     requests: Vec<ConstraintRequest>,
 }
@@ -23,7 +27,7 @@ impl Sketch {
                 guesses.push((id, value.as_f64().expect("a number")));
             }
         }
-        Self { sent: Value::Null, start: start.clone(), ids, guesses, requests: vec![] }
+        Self { sent: Value::Null, start: start.clone(), ids, given: BTreeMap::new(), next, guesses, requests: vec![] }
     }
 
     pub fn number(&self, name: &str) -> f64 {
@@ -47,6 +51,18 @@ impl Sketch {
         DatumCircle { center, radius: DatumDistance::new(self.ids[radius][0]) }
     }
 
+    /// A circle of a size the case gives. Two of one size may share the number.
+    pub fn given_circle(&mut self, center: DatumPoint, radius: f64) -> DatumCircle {
+        let (next, guesses) = (&mut self.next, &mut self.guesses);
+        let id = *self.given.entry(radius.to_bits()).or_insert_with(|| {
+            let id = next.next_id();
+            guesses.push((id, radius));
+            id
+        });
+        self.state(Constraint::Fixed(id, radius));
+        DatumCircle { center, radius: DatumDistance::new(id) }
+    }
+
     pub fn state(&mut self, constraint: Constraint) {
         self.requests.push(ConstraintRequest::highest_priority(constraint));
     }
@@ -58,6 +74,18 @@ impl Sketch {
 
     pub fn distance(&mut self, a: DatumPoint, b: DatumPoint, d: f64) {
         self.state(Constraint::Distance(a, b, d));
+    }
+
+    /// An arc from one line's end to the next one's start, anticlockwise, meeting both without a kink.
+    /// ezpz has no tangent for an arc: the radius to each of its ends is square to the line there.
+    pub fn arc(&mut self, [center, start, end]: [&str; 3], radius: f64, before: DatumLineSegment,
+               after: DatumLineSegment) {
+        let [center, start, end] = [center, start, end].map(|p| self.point(p));
+        let arc = DatumCircularArc { center, start, end };
+        self.state(Constraint::Arc(arc));
+        self.state(Constraint::ArcRadius(arc, radius));
+        self.state(Constraint::LinesAtAngle(before, line(center, start), AngleKind::Perpendicular));
+        self.state(Constraint::LinesAtAngle(after, line(center, end), AngleKind::Perpendicular));
     }
 
     pub fn solve(&mut self) -> Value {

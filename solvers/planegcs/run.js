@@ -32,6 +32,8 @@ if (implementation.refuses) {
 }
 const module = await init_planegcs_module();
 const gcs = new GcsWrapper(new module.GcsSystem(), module);
+// 100 by default, which a sketch with a redundant tangency can need more than; it costs the others nothing
+gcs.set_max_iterations(2000);
 say({ status: "ready" });
 
 const lines = createInterface({ input: process.stdin })[Symbol.asyncIterator]();
@@ -45,7 +47,8 @@ for (let asks = await hear(); asks; asks = await hear()) {
   built = true;
   implementation.frame?.(gcs, asks.numbers);
   const status = gcs.solve();
-  gcs.apply_solution();
+  // as FreeCAD does: a solve that fails leaves the sketch where it was
+  if (status <= SolveStatus.Converged) gcs.apply_solution();
   const answer = implementation.diagnose
     ? { status: "ok", ...implementation.diagnose(gcs) }
     : status === SolveStatus.Success || status === SolveStatus.Converged

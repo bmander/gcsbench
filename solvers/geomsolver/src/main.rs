@@ -9,7 +9,7 @@
 //! solved again from where it stood; and `px`, `py` (and `pz`) are the pointer.
 use gcs_core::decompose::PlanDrag;
 use gcs_core::diagnose::{diagnose, DiagnoseOptions};
-use gcs_core::model::{EntKind, Sketch};
+use gcs_core::model::{EntKind, EntRef, Sketch};
 use gcs_core::program::{elaborate, Elaborated};
 use gcs_core::newton::Method;
 use gcs_core::solve::{solve, Drag, SolveOpts};
@@ -21,12 +21,15 @@ use std::io::BufRead;
 use std::time::Instant;
 
 /// What the pointer pulls, in the cases that have one.
-const DRAGGED: [(&str, &str); 2] =
-    [("plane/two-bar-arm-dragged", "T"), ("assembly/lamp-dragged", "bulb of head")];
+const DRAGGED: [(&str, &str); 5] =
+    [("plane/two-bar-arm-dragged", "T"), ("plane/rounded-rectangle-dragged", "M"),
+     ("plane/arm-stretched-dragged", "T"),
+     ("assembly/lamp-dragged", "bulb of head"), ("assembly/scissor-lift-dragged", "grip of platform")];
 
 /// The cases that ask what is wrong with a sketch, not where it stands.
-const DIAGNOSED: [&str; 3] =
-    ["plane/four-bar-counted", "plane/right-triangle-agrees", "plane/right-triangle-conflicts"];
+const DIAGNOSED: [&str; 4] =
+    ["plane/four-bar-counted", "plane/right-triangle-agrees", "plane/right-triangle-conflicts",
+     "plane/steiner-chain-counted"];
 
 fn main() {
     let asked = std::env::args().nth(1).unwrap_or_default();
@@ -177,17 +180,16 @@ impl Drawing {
 
     /// Where a named thing stands: a circle's radius, a point, or an instance's frame.
     fn read(&self, name: &str, numbers: usize) -> Vec<f64> {
-        let (sk, map) = (&self.sketch, &self.made.map);
+        let sk = &self.sketch;
         match numbers {
             1 => {
-                let circle = map.of_entity.keys().find(|e| e.kind == EntKind::Circle).expect("a circle");
-                vec![sk.params[sk.circles[circle.i()].radius as usize].value]
+                vec![sk.params[radius(&self.made, name) as usize].value]
             }
             2 => {
-                let (x, y) = sk.point_xy(map.ent_named(name).expect(name).i());
+                let (x, y) = sk.point_xy(drawn(&self.made, name).expect(name).i());
                 vec![x, y]
             }
-            3 => sk.world_point(map.ent_named(name).expect(name).i()).to_vec(),
+            3 => sk.world_point(drawn(&self.made, name).expect(name).i()).to_vec(),
             _ => {
                 let b = sk.basis(frame(sk, name));
                 let mut out = b.o.to_vec();
@@ -211,6 +213,32 @@ fn read(source: &str) -> Result<Elaborated, String> {
     }
 }
 
+/// The entity a case names: by that name, or as a copy of a repeated statement, the case's `P7` the
+/// document's `P[7]`.  A case that counts from 1 has no `P0`, and its `C1` is `C[0]`.
+fn drawn(made: &Elaborated, name: &str) -> Option<EntRef> {
+    let copy = || {
+        let (base, k) = numbered(name)?;
+        let from = usize::from(name.starts_with(['C', 'c']));
+        made.map.entity_path(&made.sketch, &format!("{base}[{}]", k - from))
+    };
+    made.map.ent_named(name).or_else(copy)
+}
+
+/// `P7` as `P` and 7.
+fn numbered(name: &str) -> Option<(&str, usize)> {
+    let (base, k) = name.split_at(name.find(|c: char| c.is_ascii_digit())?);
+    Some((base, k.parse().ok()?))
+}
+
+/// A case's number, `r` or `r1`: the radius of the drawing's one circle, or of its `c[0]`.
+fn radius(made: &Elaborated, name: &str) -> u32 {
+    let circle = match numbered(name) {
+        Some((_, k)) => drawn(made, &format!("c{k}")),
+        None => made.map.of_entity.keys().find(|e| e.kind == EntKind::Circle).copied(),
+    };
+    made.sketch.circles[circle.expect(name).i()].radius
+}
+
 /// The frame an instance stands in.
 fn frame(sk: &Sketch, name: &str) -> usize {
     (0..sk.frames.len()).find(|&i| sk.plane_name(i) == name).unwrap_or_else(|| panic!("no {name}"))
@@ -224,11 +252,14 @@ fn put(made: &Elaborated, sk: &mut Sketch, name: &str, at: &[f64]) {
             p.value = v;
         }
     };
-    if let (Some(e), 2 | 3) = (made.map.ent_named(name), at.len()) {
+    if let (Some(e), 2 | 3) = (drawn(made, name), at.len()) {
         let p = &made.sketch.points[e.i()];
         for (q, v) in [Some(p.x), Some(p.y), p.z].into_iter().flatten().zip(at) {
             set(q, *v);
         }
+    }
+    if at.len() == 1 {
+        set(radius(made, name), at[0]);
     }
     if at.len() == 7 {
         let chart = made.sketch.frames[frame(&made.sketch, name)].chart.as_ref().expect("a plane");

@@ -52,7 +52,19 @@ if (flat) controls.mouseButtons.LEFT = THREE.MOUSE.PAN;
 if (flat) controls.touches.ONE = THREE.TOUCH.PAN;
 controls.addEventListener('change', render);
 
+/** Past this many points their names and dots would cover the figure. */
+const named = Object.keys(scene.truth[0]).length <= 30;
+
+/** A circle's radius: a number the solver finds, by its name, or one the case gives. */
+function radiusOf(at, r) {
+  return typeof r === 'number' ? r : at[r][0];
+}
+
 function reach(at) {
+  for (const [c, r] of scene.draw.circles ?? []) {
+    const wide = radiusOf(at, r);
+    for (const way of [-wide, wide]) bounds.expandByPoint(place(at[c]).add(new THREE.Vector3(way, way, 0)));
+  }
   for (const [name, v] of Object.entries(at)) {
     if (v.length === 1) continue;
     if (v.length < 7) bounds.expandByPoint(place(v));
@@ -79,7 +91,7 @@ function pose([x, y, z, qw, qx, qy, qz]) {
 function resize() {
   const { clientWidth: w, clientHeight: h } = box;
   renderer.setSize(w, h);
-  const half = 1.12 * Math.max(flat ? bounds.getSize(new THREE.Vector3()).y / 2 : radius * 0.8,
+  const half = 1.12 * Math.max(flat ? bounds.getSize(new THREE.Vector3()).y / 2 : radius * 0.95,
     (flat ? bounds.getSize(new THREE.Vector3()).x / 2 : radius) * h / w);
   Object.assign(camera, { left: -half * w / h, right: half * w / h, top: half, bottom: -half });
   camera.updateProjectionMatrix();
@@ -124,15 +136,16 @@ function figure(at, ghost) {
   for (const [a, b] of scene.draw.lines ?? []) polyline([place(at[a]), place(at[b])], tone, width, opacity);
   for (const [c, r] of scene.draw.circles ?? []) {
     const o = place(at[c]);
+    const wide = radiusOf(at, r);
     polyline(Array.from({ length: 97 }, (_, i) => new THREE.Vector3(
-      o.x + at[r][0] * Math.cos(i * Math.PI / 48), o.y + at[r][0] * Math.sin(i * Math.PI / 48), o.z)), tone, width, opacity);
+      o.x + wide * Math.cos(i * Math.PI / 48), o.y + wide * Math.sin(i * Math.PI / 48), o.z)), tone, width, opacity);
   }
   Object.entries(at).forEach(([name, v], i) => {
     if (v.length === 7) return solid(name, v, PARTS()[i % 3], ghost);
     if (v.length === 1) return;
     if (!ghost) {
-      dot(place(v), tone);
-      labels.push([name, place(v)]);
+      if (named) dot(place(v), tone);
+      if (named) labels.push([name, place(v)]);
     }
   });
 }

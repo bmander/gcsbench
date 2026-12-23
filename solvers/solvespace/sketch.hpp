@@ -45,6 +45,15 @@ struct Sketch {
         Slvs_Distance(SOLVED, a, b, d, Slvs_IsPoint2D(a) ? page : IN_SPACE);
     }
 
+    // an arc from one line's end to the next one's start, anticlockwise, meeting both without a kink
+    void arc(Slvs_Entity center, Slvs_Entity start, Slvs_Entity end, double radius, Slvs_Entity before,
+             Slvs_Entity after) {
+        Slvs_Entity e = Slvs_AddArc(SOLVED, upright, center, start, end, page);
+        Slvs_Diameter(SOLVED, e, 2 * radius);
+        Slvs_Tangent(SOLVED, e, before, page);
+        Slvs_Tangent(SOLVED, e, after, page);
+    }
+
     Part part(const std::string &name) {
         const Numbers &p = at.at(name);
         Part r;
@@ -56,6 +65,19 @@ struct Sketch {
     }
     // a point of a part, in the plane z = 0 of its frame
     Slvs_Entity on(const Part &p, double x, double y) { return Slvs_AddPoint2D(GIVEN, x, y, p.plane); }
+    // A point of a part anywhere. libslvs has no point fixed off a part's own plane, so one is a free point,
+    // held square above the part's (x, y) at a signed distance from that plane. It starts where the part does.
+    Slvs_Entity on(const std::string &name, const Part &p, double x, double y, double z) {
+        const Numbers &q = at.at(name);
+        double w = q[3], a = q[4], b = q[5], c = q[6];
+        Slvs_Entity e = Slvs_AddPoint3D(SOLVED,
+            q[0] + (1 - 2 * (b * b + c * c)) * x + 2 * (a * b - w * c) * y + 2 * (a * c + w * b) * z,
+            q[1] + 2 * (a * b + w * c) * x + (1 - 2 * (a * a + c * c)) * y + 2 * (b * c - w * a) * z,
+            q[2] + 2 * (a * c - w * b) * x + 2 * (b * c + w * a) * y + (1 - 2 * (a * a + b * b)) * z);
+        Slvs_Coincident(SOLVED, e, on(p, x, y), p.plane);
+        Slvs_Distance(SOLVED, e, p.plane, z, IN_SPACE);
+        return e;
+    }
     // the direction (x, y) of a part, as a line from its origin
     Slvs_Entity way(const Part &p, double x, double y) {
         return Slvs_AddLine2D(GIVEN, on(p, 0, 0), on(p, x, y), p.plane);

@@ -57,6 +57,7 @@ The text says everything an implementer needs: the header is the harness's.
 | `drag` | what the pointer pulls, in a `drag`: a point, or a part and a point of it, `["head", 6, 0, -2]` |
 | `exact`, `tex` | where the answer comes from, in words and in LaTeX |
 | `holds` | the conditions, each `left = right` |
+| `[repeat]` | `i = 20`: every entry with braces is written out for `i` from 0 to 19, `P{2*i+1}` worked out; neighbors with braces go round together |
 | `[start]` | where everything stands before the first frame; the answer at `s = 0` if unsaid |
 | `[let]` | names for the formulas below, worked out in order |
 | `[answer]` | where each thing stands |
@@ -85,6 +86,7 @@ names in `[let]`, and the things the case names. It has the arithmetic of Python
 | `dot`, `cross`, `unit`, `len`, `x`, `y`, `z` | of vectors |
 | `frame(O, X, Y)` | the part whose origin is `O` and whose x and y axes run along `X` and `Y` |
 | `at(part, x, y, z)`, `along(part, x, y, z)` | a point, and a direction, of a part |
+| `summit(A, B, C, a, b, c)` | the point `a`, `b` and `c` from three points in space, on the side from which they run anticlockwise |
 | `turn(V, axis, a)` | a vector turned about an axis |
 | `rad`, `deg`, `sqrt`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `hypot`, `abs`, `min`, `max`, `pi` | |
 
@@ -109,6 +111,9 @@ the case does, in the forms the solver has for them. An implementer may try seve
 keep the one the solver takes best; that is what a user would do. It may not work the answer out:
 no numbers solved by hand, no start better than the one it is given, and no stepping between
 frames in its own code. A solver's own continuation, if it has one, is its own to use.
+
+A solver's settings, such as its limit on iterations, are its implementer's to choose, once for all the
+cases: they are set in the runner, not in an implementation.
 
 - **Workarounds** are marked †, with the reason, in the solver's `workarounds.toml`: a condition
   replaced by a construction, a rigid part made of something else, a pointer turned into a constraint.

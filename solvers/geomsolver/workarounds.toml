@@ -1,1 +1,3 @@
 "assembly/lamp-dragged" = "dragged over the whole sketch: the drag over the part of it that moves (PlanDrag::seen) leaves out joints between points fixed in moving frames"
+"assembly/scissor-lift-dragged" = "dragged over the whole sketch, as the lamp is"
+"assembly/bennett-linkage" = "the angle is a number solved again at each frame: followed as a running one, the march stops where the linkage lies flat, and says that two branches cross there"

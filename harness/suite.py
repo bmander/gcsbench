@@ -4,6 +4,7 @@ import json
 import os
 import re
 import tomllib
+from itertools import groupby
 
 from formula import FUNCTIONS, Pose, Vec, evaluate
 
@@ -22,7 +23,8 @@ class Case:
     """One case: its header (`meta`), its description, and what they say of each frame."""
 
     def __init__(self, cid, meta, text):
-        self.id, self.meta, self.text = cid, meta, text
+        self.id, self.meta, self.text = cid, repeated(meta), text
+        meta = self.meta
         self.category, self.name = cid.split("/")
         self.title, self.task = meta["title"], meta["task"]
         self.size = float(meta["size"])
@@ -139,6 +141,45 @@ class Case:
             return [1, 2, 4, 8, 16]
         return sorted({max(2, self.frames // 4), self.frames // 2, self.frames,
                        2 * self.frames, 4 * self.frames})
+
+
+def repeated(meta):
+    """The header with what its [repeat] table says written out. `[repeat]` gives a letter and how many
+    times, `i = 20`; an entry with braces in it is then written once for each i from 0, the arithmetic
+    in the braces worked out: `P{2*i+1}`. Neighboring entries with braces are repeated together, so
+    that each round can use the one before."""
+    (letter, count), = meta.get("repeat", {"i": 0}).items()
+
+    def written(x, i):
+        if isinstance(x, str):
+            return re.sub(r"\{(.*?)\}", lambda m: str(int(evaluate(m[1], {letter: i}))), x)
+        if isinstance(x, list):
+            return [written(v, i) for v in x]
+        if isinstance(x, dict):
+            return {written(k, i): written(v, i) for k, v in x.items()}
+        return x
+
+    def spread(entries):
+        entries = list(entries)
+        out = []
+        for braced, run in groupby(entries, key=lambda e: written(e, 0) != e):
+            run = list(run)
+            out += [written(e, i) for i in range(count) for e in run] if braced else run
+        return out
+
+    out = {}
+    for key, table in meta.items():
+        keyed = isinstance(table, dict)
+        if key == "draw":
+            keyed = False
+            out[key] = {k: spread(v) for k, v in table.items()}
+        elif keyed and key != "repeat":
+            out[key] = dict(map(tuple, spread([[k, v] for k, v in table.items()])))
+        elif key == "holds":
+            out[key] = spread(table)
+        else:
+            out[key] = table
+    return out
 
 
 def length_of(v):

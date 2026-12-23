@@ -167,11 +167,17 @@ called through WebAssembly or Python include it.</p>""")
 def scene(case, listed):
     """What the viewer draws: the true figure at every frame, and every solver's."""
     diagnosed = case.task == "diagnose"
-    start = {k: numbers(v) for k, v in case.start.items()}
     frames = 0 if diagnosed else case.frames
 
+    # a circle's radius that the case sends, and the solver need not say
+    given = [r for _, r in case.meta.get("draw", {}).get("circles", []) if r in case.sends]
+
+    def radii(s):
+        return {r: [case.sent(s)[r]] for r in given}
+
     def true(s):
-        return {k: [float(f"{x:.8g}") for x in numbers(v)] for k, v in case.answer(s).items()}
+        return {k: [float(f"{x:.8g}") for x in numbers(v)] for k, v in case.answer(s).items()} | radii(s)
+    start = {k: numbers(v) for k, v in case.start.items()} | radii(0)
     answers = [{**start, **true(k / frames)} for k in range(1, frames + 1)]
     out = {"task": case.task, "size": case.size, "near": case.near, "start": start,
            "truth": [start, *answers], "draw": case.meta.get("draw", {}),
@@ -182,7 +188,9 @@ def scene(case, listed):
         r = result(s, case)
         out["solvers"][s["name"]] = {
             "title": s["title"], "outcome": r["outcome"],
-            "frames": [] if diagnosed or r["outcome"] == "refused" else r["frames"]}
+            "frames": [] if diagnosed or r["outcome"] == "refused" else [
+                f | {"at": f["at"] | radii(k / frames)} if "at" in f else f
+                for k, f in enumerate(r["frames"], 1)]}
     return out
 
 
