@@ -1,6 +1,6 @@
 //! What the cases in space share: a gcs sketch in three dimensions, and what of it is asked for.
 use crate::{Law, Model, Numbers, Start, counted};
-pub use gcs::space3d::{SpaceBy, SpaceConstraint, SpaceConstraint::*, SpaceEntityId, SpacePointRef, SpaceSketch, SurfaceBasis};
+pub use gcs::space3d::{SpaceConstraint, SpaceConstraint::*, SpaceEntityId, SpacePointRef, SpaceSketch, SurfaceBasis};
 pub use gcs::{Expr, Spline};
 use gcs::rigid3d::Cursor;
 use serde_json::{Map, Value, json};
@@ -113,13 +113,6 @@ impl Space {
     /// Gives a constraint that is there its value in each frame.
     pub fn give(&mut self, index: usize, law: impl Fn(&Numbers) -> f64 + 'static) {
         self.given.push((index, Box::new(law)));
-    }
-
-    /// A point that is another's image, and the constraint that keeps it so.
-    pub fn copy(&mut self, of: SpacePointRef, by: SpaceBy) -> (SpacePointRef, usize) {
-        let SpacePointRef::Point(of) = of else { panic!("not a point of its own") };
-        let (image, index) = self.sk.add_copy(of, by);
-        (SpacePointRef::Point(image), index)
     }
 
     /// How far a point is along `way` from the origin.
