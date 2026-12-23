@@ -245,7 +245,7 @@ table.explore td.case > div.cc { display: flex; align-items: center; gap: 8px; w
 table.explore td.case div.cc > div { min-width: 0; }
 table.explore td.case a.t { display: block; overflow: hidden; text-overflow: ellipsis; }
 table.explore td.case small { display: block; overflow: hidden; text-overflow: ellipsis; }
-table.explore td.cell, table.explore th.k { width: 128px; min-width: 128px; max-width: 128px; }
+table.explore td.cell, table.explore th.k { width: 118px; min-width: 118px; max-width: 118px; }
 table.explore th.k { white-space: normal; overflow-wrap: anywhere; }
 table.explore th.k select { width: 100%; }
 table.explore .bar { width: 100%; }

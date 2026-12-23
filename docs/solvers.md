@@ -1,9 +1,10 @@
 # The solvers
 
-The five on the board are there to be measured against [the list of what a dream solver can
-do](dream.md), and more cases matter more now than more solvers. The rest of this page is every
-constraint solver behind an application on [brepbench.org's
-list](https://brepbench.org/applications.html), and where each stands.
+The seven on the board are there to be measured against [the list of what a dream solver can
+do](dream.md). Five came from the applications on [brepbench.org's
+list](https://brepbench.org/applications.html), and the rest of this page is where every other solver behind
+one of those stands. Two, gcs and Ansatz, were looked for on their own account, as the strongest open solvers
+found of sketches and of assemblies.
 
 ## On the board
 
@@ -14,6 +15,8 @@ list](https://brepbench.org/applications.html), and where each stands.
 | SolveSpace | SolveSpace, Dune 3D, Pliable | libslvs, C++ |
 | OndselSolver | FreeCAD's assemblies | `pyondsel`, Python |
 | ezpz | Zoo Design Studio | its Rust crate |
+| gcs | no application known | its Rust crate, at a commit of its repository |
+| Ansatz | no application known | `ansatz-wasm`, WebAssembly |
 
 ## With source to build from, not on the board
 
@@ -24,9 +27,13 @@ list](https://brepbench.org/applications.html), and where each stands.
   MitCad, Open CAD Studio, PartMode, popkern live, QymCAD, ShapeCraft, SolidCraft, superGeometry.app,
   Thrivima, vcad, WerkFab. Whether each can be called without its application is not yet looked into.
 
+- **Not from that list, and not tried yet:** Drake's inverse kinematics (robots: it states a figure as a program
+  for an optimizer), Frontier (Geoplexity), NoteCAD.
+
 ## Closed
 
-These need a licence, or someone who has one to run the cases: D-Cubed's 2D and 3D DCM (NX, SOLIDWORKS,
+These need a licence, or someone who has one to run the cases. Siemens lends D-Cubed's for 60 days, to
+makers of commercial software. They are: D-Cubed's 2D and 3D DCM (NX, SOLIDWORKS,
 Solid Edge, Onshape and others), LGS (BricsCAD), CDS (CATIA), C3D Solver (KOMPAS-3D), T-FLEX CAD's,
 Fusion's and garlic (Chili3D).
 

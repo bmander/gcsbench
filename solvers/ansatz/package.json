@@ -1,0 +1,6 @@
+{
+  "name": "gcsbench-ansatz",
+  "private": true,
+  "type": "module",
+  "dependencies": { "ansatz-wasm": "0.5.0" }
+}

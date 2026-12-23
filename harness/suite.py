@@ -265,13 +265,20 @@ def read_case(path):
     return Case(cid, tomllib.loads(header), body.strip())
 
 
-def cases():
-    """Every case, category by category in the board's order."""
+def listed():
+    """The id of every case there is, by file."""
+    return [f"{category}/{f[:-3]}" for category in CATEGORIES
+            for f in sorted(os.listdir(os.path.join(ROOT, "cases", category))) if f.endswith(".md")]
+
+
+def cases(asked=()):
+    """The cases asked for by id or by category, or every one, category by category in the board's
+    order. Reading a case checks it, which takes a moment."""
+    wanted = [cid for cid in listed() if not asked or cid in asked or cid.split("/")[0] in asked]
     out = []
     for category in CATEGORIES:
-        folder = os.path.join(ROOT, "cases", category)
-        found = [read_case(os.path.join(folder, f)) for f in sorted(os.listdir(folder))
-                 if f.endswith(".md")]
+        found = [read_case(os.path.join(ROOT, "cases", f"{cid}.md")) for cid in wanted
+                 if cid.split("/")[0] == category]
         out += sorted(found, key=lambda c: (TASKS.index(c.task), c.id))
     return out
 

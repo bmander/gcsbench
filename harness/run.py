@@ -22,7 +22,7 @@ import sys
 import time
 
 from formula import numbers, value
-from suite import HOLDS, ROOT, cases, refusal, solvers, source
+from suite import HOLDS, ROOT, cases, listed, refusal, solvers, source
 
 # best first: the outcome of a motion is its worst frame's
 OUTCOMES = ("pass", "refused", "unsolved", "jumped", "wrong", "crashed", "timeout", "missing")
@@ -243,15 +243,15 @@ def main():
     ask.add_argument("cases", nargs="*", help="a case's id, or a category")
     ask.add_argument("--solver", action="append", help="a solver's name in solvers.json")
     said = ask.parse_args()
-    known, listed = cases(), solvers()
-    unknown = [n for n in said.solver or [] if n not in [s["name"] for s in listed]]
-    unknown += [c for c in said.cases if not any(c in (k.id, k.category) for k in known)]
+    known, board = listed(), solvers()
+    unknown = [n for n in said.solver or [] if n not in [s["name"] for s in board]]
+    unknown += [c for c in said.cases if not any(c in (k, k.split("/")[0]) for k in known)]
     if unknown:
         sys.exit(f"not known: {', '.join(unknown)}")
-    chosen = [c for c in known if not said.cases or c.id in said.cases or c.category in said.cases]
+    chosen = cases(said.cases)
     os.makedirs(os.path.join(ROOT, ".sessions"), exist_ok=True)
     os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
-    for solver in listed:
+    for solver in board:
         if not solver.get("command") or said.solver and solver["name"] not in said.solver:
             continue
         version = subprocess.run([*solver["command"], "--version"], cwd=ROOT, capture_output=True,
@@ -275,7 +275,7 @@ def main():
             json.dump({"solver": solver["name"], "version": version.stdout.strip(),
                        "date": datetime.date.today().isoformat(), "host": host(),
                        "binary": binary(solver),
-                       "cases": {c.id: kept[c.id] for c in known if c.id in kept}}, f,
+                       "cases": {c: kept[c] for c in known if c in kept}}, f,
                       ensure_ascii=False, separators=(",", ":"))
             f.write("\n")
 

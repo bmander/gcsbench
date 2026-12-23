@@ -167,6 +167,34 @@
         "solvers/gcs/target/release/gcsbench-gcs"
       ],
       "source": "solvers/gcs/cases/{category}/{name_snake}.rs"
+    },
+    {
+      "name": "ansatz",
+      "title": "Ansatz",
+      "url": "https://github.com/LAU-MARS/Ansatz",
+      "license": "MIT",
+      "backend": "Rust, in WebAssembly",
+      "frontend": "JavaScript",
+      "used_by": [],
+      "build": [
+        "npm",
+        "ci",
+        "--no-audit",
+        "--no-fund",
+        "--prefix",
+        "solvers/ansatz"
+      ],
+      "command": [
+        "node",
+        "solvers/ansatz/run.js"
+      ],
+      "binary": [
+        "solvers/ansatz/node_modules/ansatz-wasm/ansatz_wasm_bg.wasm"
+      ],
+      "source": "solvers/ansatz/cases/{category}/{name}.js",
+      "refuses": {
+        "plane": "a solver of assemblies: its sketch constraints are named and not written yet"
+      }
     }
   ]
 }
