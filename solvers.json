@@ -142,6 +142,31 @@
         "space": "a solver of plane sketches: it has no geometry in space",
         "assembly": "a solver of plane sketches: it has no rigid parts"
       }
+    },
+    {
+      "name": "gcs",
+      "title": "gcs",
+      "url": "https://github.com/cad-rs/gcs",
+      "license": "MIT OR Apache-2.0",
+      "backend": "Rust",
+      "frontend": "Rust",
+      "used_by": [],
+      "build": [
+        "cargo",
+        "build",
+        "-q",
+        "--release",
+        "--locked",
+        "--manifest-path",
+        "solvers/gcs/Cargo.toml"
+      ],
+      "command": [
+        "solvers/gcs/target/release/gcsbench-gcs"
+      ],
+      "binary": [
+        "solvers/gcs/target/release/gcsbench-gcs"
+      ],
+      "source": "solvers/gcs/cases/{category}/{name_snake}.rs"
     }
   ]
 }

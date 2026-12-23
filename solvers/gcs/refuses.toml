@@ -1,0 +1,4 @@
+# The cases this solver has no way to state, and why (SPEC.md, "An implementation").
+"space/bead-along-a-wire" = "it measures along curves in a plane, and not along one in space"
+"assembly/bump-rolled-on-a-bump" = "the faces of its parts are flat, round or conical, and nothing it has rolls on a surface"
+"assembly/geneva-wheel" = "shapes that touch stop a motion, and do not push one another; and its joints hold all the time"

@@ -1,0 +1,10 @@
+[package]
+name = "gcsbench-gcs"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+gcs = { git = "https://github.com/cad-rs/gcs", rev = "c7c89cff18679aa4f010a2767c24b779ffd254a9" }
+glam = "0.34"
+serde_json = "1"
