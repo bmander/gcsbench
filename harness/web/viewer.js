@@ -133,7 +133,7 @@ function draw() {
 function figure(at, ghost) {
   const tone = ghost ? '--muted' : '--accent';
   const [width, opacity] = ghost ? [5, 0.3] : [2.5, 1];
-  for (const [a, b] of scene.draw.lines ?? []) polyline([place(at[a]), place(at[b])], tone, width, opacity);
+  for (const [a, b] of scene.draw.lines ?? []) polyline([traced(at, a), traced(at, b)], tone, width, opacity);
   for (const [c, r] of scene.draw.circles ?? []) {
     const o = place(at[c]);
     const wide = radiusOf(at, r);

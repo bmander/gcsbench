@@ -10,6 +10,7 @@ import importlib.util
 import json
 import os
 import sys
+import tempfile
 import time
 from importlib.metadata import version
 
@@ -60,4 +61,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # pyondsel passes a solve through a file whose name two sessions at once may share
+    with tempfile.TemporaryDirectory() as own:
+        os.environ["TMPDIR"] = own
+        main()

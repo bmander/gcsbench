@@ -34,8 +34,7 @@ class Case:
         self.sends = meta.get("sends", [])
         self.pointer = meta.get("drag")
         self.near = NEAR_DRAGGED if self.pointer else NEAR
-        self.start = {k: evaluate(v, {}) for k, v in meta["start"].items()} \
-            if "start" in meta else self.answer(0.0)
+        self.start = self.answer(0.0, "start" if "start" in meta else "answer")
         self.names = list(self.start)
         self.check()
 
@@ -86,10 +85,10 @@ class Case:
         scope = self.scope(s)
         return {k: scope[k] for k in self.sends}
 
-    def answer(self, s):
+    def answer(self, s, table="answer"):
         """Where the answer puts each thing it names, at `s`."""
         scope, out = self.scope(s), {}
-        for name, formula in self.meta.get("answer", {}).items():
+        for name, formula in self.meta.get(table, {}).items():
             out[name] = evaluate(formula, {**scope, **out})
         return out
 

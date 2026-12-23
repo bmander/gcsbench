@@ -21,15 +21,18 @@ use std::io::BufRead;
 use std::time::Instant;
 
 /// What the pointer pulls, in the cases that have one.
-const DRAGGED: [(&str, &str); 5] =
+const DRAGGED: [(&str, &str); 8] =
     [("plane/two-bar-arm-dragged", "T"), ("plane/rounded-rectangle-dragged", "M"),
-     ("plane/arm-stretched-dragged", "T"),
+     ("plane/arm-stretched-dragged", "T"), ("plane/trammel-dragged", "T"),
+     ("space/rod-on-two-wires-dragged", "P"), ("assembly/sarrus-dragged", "grip of top"),
      ("assembly/lamp-dragged", "bulb of head"), ("assembly/scissor-lift-dragged", "grip of platform")];
 
 /// The cases that ask what is wrong with a sketch, not where it stands.
-const DIAGNOSED: [&str; 4] =
+const DIAGNOSED: [&str; 11] =
     ["plane/four-bar-counted", "plane/right-triangle-agrees", "plane/right-triangle-conflicts",
-     "plane/steiner-chain-counted"];
+     "plane/steiner-chain-counted", "plane/pappus-counted", "plane/square-braced-counted",
+     "space/double-banana-counted", "assembly/bennett-counted", "assembly/door-counted",
+     "plane/rods-straight-counted", "assembly/kaleidocycle-counted"];
 
 fn main() {
     let asked = std::env::args().nth(1).unwrap_or_default();
@@ -118,7 +121,10 @@ impl Drawing {
             let stood = self.sketch.get_x();
             self.made = read(&self.source)?;
             self.sketch = self.made.sketch.clone();
-            self.sketch.set_x(&stood);
+            // what the new number holds in place is where it says, and the rest where it stood
+            let x: Vec<_> = self.sketch.params.iter().zip(&stood)
+                .map(|(p, was)| if p.fixed { p.value } else { *was }).collect();
+            self.sketch.set_x(&x);
             self.solved = false;
         }
         self.solve()?;
@@ -132,8 +138,11 @@ impl Drawing {
 
     fn solve(&mut self) -> Result<(), String> {
         if !self.solved {
+            let stood = self.sketch.get_x();
             let r = solve(&mut self.sketch, SolveOpts::default());
             if !r.settled() {
+                // a solve that fails leaves the drawing where it was
+                self.sketch.set_x(&stood);
                 return Err(format!("{}: {}", r.outcome(), r.message));
             }
             self.solved = true;
@@ -144,7 +153,9 @@ impl Drawing {
     /// The pointer at (`x`, `y`) of the drawing's plane, or in space where it has a `z`: a point in
     /// space is dragged across the picture an eye sees, here one looking along y with z up.  That
     /// drag is over the whole sketch: `PlanDrag::seen`, over the part of it the point can move,
-    /// leaves out joints between points fixed in moving frames, and takes the parts asunder.
+    /// leaves out joints between points fixed in moving frames, and takes the parts asunder.  Its
+    /// method and its weight are the core's other method and a heavier pull than its own of 1: by
+    /// those, a mechanism that is almost straight trails far behind the pointer.
     fn pull(&mut self, name: &str, x: f64, y: f64, z: Option<f64>) -> Result<(), String> {
         let sk = &mut self.sketch;
         if self.drag.is_none() {
@@ -152,7 +163,7 @@ impl Drawing {
             let tip = self.made.map.entity_path(sk, name).ok_or("nothing to drag")?.i();
             let eye = (-FRAC_PI_2, 0.0);
             self.drag = Some(match z {
-                Some(z) => Held::Space(Drag::seen(sk, tip, x, z, eye, Method::DogLeg, 1.0, vec![], 0.05)),
+                Some(z) => Held::Space(Drag::seen(sk, tip, x, z, eye, Method::Lm, 100.0, vec![], 0.05)),
                 None => Held::Plane(PlanDrag::new(sk, tip, x, y, None, 0.02)),
             });
         }
@@ -230,11 +241,12 @@ fn numbered(name: &str) -> Option<(&str, usize)> {
     Some((base, k.parse().ok()?))
 }
 
-/// A case's number, `r` or `r1`: the radius of the drawing's one circle, or of its `c[0]`.
+/// A case's number, `r` or `r1`: the radius of the drawing's `coin` or its one circle, or of its `c[0]`.
 fn radius(made: &Elaborated, name: &str) -> u32 {
     let circle = match numbered(name) {
         Some((_, k)) => drawn(made, &format!("c{k}")),
-        None => made.map.of_entity.keys().find(|e| e.kind == EntKind::Circle).copied(),
+        None => made.map.ent_named("coin")
+            .or_else(|| made.map.of_entity.keys().find(|e| e.kind == EntKind::Circle).copied()),
     };
     made.sketch.circles[circle.expect(name).i()].radius
 }

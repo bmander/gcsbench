@@ -96,7 +96,11 @@ impl Sketch {
                     guess.1 = *value;
                 }
                 let at: serde_json::Map<_, _> = self.ids.iter().map(|(name, ids)| {
-                    let values: Vec<f64> = ids.iter().map(|id| self.guesses[*id as usize].1).collect();
+                    let mut values: Vec<f64> = ids.iter().map(|id| self.guesses[*id as usize].1).collect();
+                    // ezpz takes a radius by its size alone, and may find it below zero
+                    if let [radius] = &mut values[..] {
+                        *radius = radius.abs();
+                    }
                     (name.clone(), json!(values))
                 }).collect();
                 json!({"status": "ok", "at": at})

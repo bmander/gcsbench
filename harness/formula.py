@@ -117,6 +117,12 @@ def summit(a, b, c, ra, rb, rc):
     return a + x * u + y * v + z * math.sqrt(up)
 
 
+def meet(a, b, c, d):
+    """Where the line through a and b crosses the one through c and d, in the plane."""
+    u, v = b - a, d - c
+    return a + u * (((c - a)[0] * v[1] - (c - a)[1] * v[0]) / (u[0] * v[1] - u[1] * v[0]))
+
+
 def turn(v, axis, by):
     """`v` turned about the direction `axis` by the angle `by`, right-handed."""
     k = unit(axis)
@@ -146,7 +152,7 @@ FUNCTIONS = {
     "atan": math.atan, "atan2": math.atan2, "rad": math.radians, "deg": math.degrees,
     "x": lambda p: p[0], "y": lambda p: p[1], "z": lambda p: p[2],
     "dot": dot, "cross": cross, "len": length, "unit": unit, "dist": dist, "angle": angle,
-    "off": off, "apex": apex, "summit": summit, "turn": turn, "frame": frame,
+    "off": off, "apex": apex, "summit": summit, "meet": meet, "turn": turn, "frame": frame,
     "at": lambda part, *p: part.at(p), "along": lambda part, *v: part.along(v),
 }
 NODES = (ast.Expression, ast.BinOp, ast.UnaryOp, ast.Call, ast.Name, ast.Load, ast.Constant,

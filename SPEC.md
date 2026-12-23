@@ -58,7 +58,7 @@ The text says everything an implementer needs: the header is the harness's.
 | `exact`, `tex` | where the answer comes from, in words and in LaTeX |
 | `holds` | the conditions, each `left = right` |
 | `[repeat]` | `i = 20`: every entry with braces is written out for `i` from 0 to 19, `P{2*i+1}` worked out; neighbors with braces go round together |
-| `[start]` | where everything stands before the first frame; the answer at `s = 0` if unsaid |
+| `[start]` | where everything stands before the first frame, by formulas as in `[answer]`; the answer at `s = 0` if unsaid |
 | `[let]` | names for the formulas below, worked out in order |
 | `[answer]` | where each thing stands |
 | `[diagnosis]` | `freedoms`, `redundant`, `conflict`: those of them that are graded |
@@ -87,6 +87,7 @@ names in `[let]`, and the things the case names. It has the arithmetic of Python
 | `frame(O, X, Y)` | the part whose origin is `O` and whose x and y axes run along `X` and `Y` |
 | `at(part, x, y, z)`, `along(part, x, y, z)` | a point, and a direction, of a part |
 | `summit(A, B, C, a, b, c)` | the point `a`, `b` and `c` from three points in space, on the side from which they run anticlockwise |
+| `meet(A, B, C, D)` | where the lines $AB$ and $CD$ of the plane cross |
 | `turn(V, axis, a)` | a vector turned about an axis |
 | `rad`, `deg`, `sqrt`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `hypot`, `abs`, `min`, `max`, `pi` | |
 
