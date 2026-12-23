@@ -10,6 +10,7 @@ again at other numbers of frames, to find how few it needs. Results of cases not
 Standard library only."""
 import argparse
 import datetime
+import glob
 import json
 import os
 import platform
@@ -84,6 +85,15 @@ class Session:
         how = signal.Signals(-code).name if code < 0 else f"exit {code}"
         return Gone("crashed", f"{how}: {said[-1].strip()[:300]}" if said else how)
 
+    def peak(self):
+        """The most memory the runner has held resident at once, in megabytes, or None where the
+        system does not say (it is read from Linux's /proc)."""
+        try:
+            with open(f"/proc/{self.process.pid}/status", encoding="utf-8") as f:
+                return next(int(x.split()[1]) * 1024 / 1e6 for x in f if x.startswith("VmHWM"))
+        except (OSError, StopIteration):
+            return None
+
     def close(self):
         """End the runner, and whatever it started."""
         try:
@@ -142,12 +152,13 @@ def diagnosed(case, reply):
 
 
 def run_frames(solver, case, frames):
-    """One session at `frames` frames: a row for each, or one row where none could be asked."""
-    session, rows = Session(solver, case), []
+    """One session at `frames` frames: a row for each, or one row where none could be asked; and
+    the runner's peak memory in megabytes."""
+    session, rows, peak = Session(solver, case), [], None
     try:
         said = session.hear(LOADING)
         if said["status"] == "refused":
-            return [{"outcome": "refused", "why": str(said.get("reason", ""))[:300]}]
+            return [{"outcome": "refused", "why": str(said.get("reason", ""))[:300]}], None
         session.tell({"start": {k: numbers(v) for k, v in case.start.items()}})
         for k in range(1, frames + 1):
             s = k / frames
@@ -167,8 +178,9 @@ def run_frames(solver, case, frames):
     except Gone as gone:
         rows.append({"outcome": gone.outcome, "why": gone.why})
     finally:
+        peak = session.peak()
         session.close()
-    return rows
+    return rows, peak
 
 
 def worst(rows):
@@ -181,18 +193,20 @@ def run_case(solver, case):
         return {"outcome": "refused", "why": refuses, "frames": []}
     if not os.path.exists(os.path.join(ROOT, source(solver, case))):
         return {"outcome": "missing", "why": "no implementation yet", "frames": []}
-    rows = run_frames(solver, case, case.frames)
+    rows, peak = run_frames(solver, case, case.frames)
     outcome = worst(rows)
     first = next(k for k, r in enumerate(rows, 1) if r["outcome"] == outcome)
     row = {"outcome": outcome, "why": rows[first - 1].get("why", ""), "frames": rows}
     timed = [r["seconds"] for r in rows if "seconds" in r and r["outcome"] != "refused"]
     if timed:
         row["seconds"], row["slowest"] = float(f"{statistics.median(timed):.3g}"), max(timed)
+        if peak:
+            row["peak_mb"] = float(f"{peak:.3g}")
     if outcome != "pass" and case.frames > 1:
         row["first"] = first
         row["bad"] = sum(r["outcome"] != "pass" for r in rows)
     if case.ladder() and outcome != "refused":
-        row["ladder"] = {str(n): outcome if n == case.frames else worst(run_frames(solver, case, n))
+        row["ladder"] = {str(n): outcome if n == case.frames else worst(run_frames(solver, case, n)[0])
                          for n in case.ladder()}
         row["fewest"] = fewest(row["ladder"])
     return row
@@ -206,6 +220,12 @@ def fewest(ladder):
             break
         least = n
     return least
+
+
+def binary(solver):
+    """The size on disk of the solver as it is run: the files solvers.json's `binary` names."""
+    files = [f for pattern in solver.get("binary", []) for f in glob.glob(pattern, root_dir=ROOT)]
+    return {"bytes": sum(os.path.getsize(os.path.join(ROOT, f)) for f in files), "files": len(files)}
 
 
 def host():
@@ -254,6 +274,7 @@ def main():
         with open(path, "w", encoding="utf-8") as f:
             json.dump({"solver": solver["name"], "version": version.stdout.strip(),
                        "date": datetime.date.today().isoformat(), "host": host(),
+                       "binary": binary(solver),
                        "cases": {c.id: kept[c.id] for c in known if c.id in kept}}, f,
                       ensure_ascii=False, separators=(",", ":"))
             f.write("\n")

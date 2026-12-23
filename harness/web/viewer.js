@@ -18,6 +18,8 @@ const flat = Object.values(scene.start).every((v) => v.length < 3)
   && Object.values(scene.shapes).every((s) => (s.poles ?? [[0]]).flat(s.degrees.length - 1)[0].length < 3);
 const last = scene.truth.length - 1;
 const state = { solver: null, frame: last };
+// what picks a solver: its cells of the table of results, and its button
+const picks = [...document.querySelectorAll('[data-k]:not(section)')];
 
 // ---- the stage
 
@@ -361,7 +363,7 @@ function say() {
     .map(([k, v]) => `${k} = ${v.toFixed(2)}`).join(', ');
   $('frame').textContent = state.frame ? `${state.frame} of ${last}${sent && `: ${sent}`}` : 'start';
   $('time').value = state.frame;
-  for (const strip of document.querySelectorAll('.strip')) {
+  for (const strip of document.querySelectorAll('.run')) {
     strip.setAttribute('aria-current', strip.dataset.solver === state.solver);
     strip.querySelector('.now').setAttribute('x', (state.frame - 1) * 10);
     strip.querySelector('.now').style.display = state.frame ? '' : 'none';
@@ -370,8 +372,8 @@ function say() {
 
 function show(solver, frame = state.frame) {
   Object.assign(state, { solver, frame });
-  for (const el of document.querySelectorAll('section.entry')) el.hidden = el.dataset.solver !== solver;
-  for (const el of document.querySelectorAll('tr[data-solver]')) el.setAttribute('aria-current', el.dataset.solver === solver);
+  for (const el of document.querySelectorAll('section.entry')) el.hidden = el.dataset.k !== solver;
+  for (const el of picks) el.setAttribute('aria-current', el.dataset.k === solver);
   draw();
 }
 
@@ -387,7 +389,7 @@ function strips() {
   const near = 42 - height(scene.near);
   $('strips').innerHTML = `<p class=legend>How far each frame is from the answer, over the case's size, from 10⁻¹² at the
     foot to 1 at the top. The dashed line is how near counts as the answer. A frame with no answer is a full bar.</p>`
-    + rows.map(([name, s]) => `<div class=strip data-solver='${name}'><b>${s.title}</b>
+    + rows.map(([name, s]) => `<div class=run data-solver='${name}'><b>${s.title}</b>
       <svg viewBox='0 0 ${wide} 44' preserveAspectRatio=none role=img aria-label='${s.title}, ${s.outcome}'>
       <rect class=now y=0 width=10 height=44></rect><line class=base x1=0 x2=${wide} y1=42.5 y2=42.5></line>
       ${s.frames.map((f, i) => {
@@ -397,7 +399,7 @@ function strips() {
   }).join('')}<line class=near x1=0 x2=${wide} y1=${near} y2=${near} vector-effect=non-scaling-stroke></line></svg></div>`).join('')
     + '<div class=tip hidden></div>';
   const tip = $('strips').querySelector('.tip');
-  for (const strip of document.querySelectorAll('.strip')) {
+  for (const strip of document.querySelectorAll('.run')) {
     const svg = strip.querySelector('svg');
     const under = (e) => {
       const r = svg.getBoundingClientRect();
@@ -438,17 +440,21 @@ $('play').addEventListener('click', () => {
 $('time').max = last;
 $('time').addEventListener('input', (e) => { stop(); show(state.solver, +e.target.value); });
 $('controls').hidden = last < 1;
-for (const row of document.querySelectorAll('tr[data-solver]')) {
-  row.querySelector('button').addEventListener('click', () => {
-    history.replaceState(null, '', `#${row.dataset.solver}`);
-    show(row.dataset.solver);
+for (const el of picks) {
+  el.addEventListener('click', (event) => {
+    event.preventDefault();
+    history.replaceState(null, '', `#k=${el.dataset.k}`);
+    show(el.dataset.k);
   });
 }
 dark.addEventListener('change', draw);
 
 strips();
-const asked = location.hash.slice(1);
+const asked = () => new URLSearchParams(location.hash.slice(1)).get('k');
 const first = Object.keys(scene.solvers).find((s) => scene.solvers[s].frames.length) ?? Object.keys(scene.solvers)[0];
 state.frame = last > 1 ? Math.max(1, Math.round(last / 6)) : last;
-show(scene.solvers[asked] ? asked : first);
+show(scene.solvers[asked()] ? asked() : first);
+addEventListener('hashchange', () => { if (scene.solvers[asked()]) show(asked()); });
+// arriving for one solver's answer (from the overview, say): scroll to it
+if (scene.solvers[asked()]) $('results').scrollIntoView();
 new ResizeObserver(resize).observe(box);

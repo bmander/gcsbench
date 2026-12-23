@@ -1,29 +1,45 @@
-/* The site's one stylesheet, from brep-bench's.
+/* The site's one stylesheet, from brep-bench's: the overview, the explorer, the solvers' pages and
+   the case pages.
 
    Two sets of outcome colours.  The pale fills (--pass, --refused, …) sit behind a cell's text,
    which names its outcome.  The marks (--m-pass, --m-refused, …) colour the bars and the strips,
-   and every mark names its outcome on hover. */
+   chosen to stay apart, every pair, for readers with any colour vision, and every mark names its
+   outcome on hover. */
 :root { --bg: #fff; --fg: #1d1d1f; --muted: #6b6b70; --line: #e3e3e6; --card: #f6f6f4;
         --pass: #d8f0dd; --refused: #f3ecd0; --wrong: #f6d5d2; --crashed: #e9d6f2;
         --timeout: #e9d6f2; --accent: #2f5fb3; --picked: rgba(47, 95, 179, 0.13);
-        --m-pass: #2a78d6;  --m-refused: #eda100; --m-failed: #e34948; --m-unsolved: #b07a00;
-        --m-missing: #e3e2de; 
+        --m-pass: #2a78d6;  --m-refused: #eda100; --m-failed: #e34948; --m-unsolved: #8a4b12;
+        --m-missing: #e3e2de;
         --hl-comment: #6a6f76; --hl-string: #2b7a2f; --hl-number: #a65400; --hl-keyword: #a2289c;
         --hl-type: #1f6e8c; --hl-function: #2f5fb3; --hl-macro: #80660a; }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #151517; --fg: #ececf0; --muted: #9a9aa2; --line: #2c2c31; --card: #1e1e21;
           --pass: #1f4429; --refused: #4a4120; --wrong: #5a2420; --crashed: #44264f;
           --timeout: #44264f; --accent: #8fb0ff; --picked: rgba(143, 176, 255, 0.16);
-          --m-pass: #3987e5;  --m-refused: #eda100; --m-failed: #e34948; --m-unsolved: #b07a00;
-          --m-missing: #34343a; 
+          --m-pass: #3987e5;  --m-refused: #eda100; --m-failed: #e34948; --m-unsolved: #8a4b12;
+          --m-missing: #34343a;
           --hl-comment: #8e939b; --hl-string: #8fcf7f; --hl-number: #f0a35e; --hl-keyword: #d68cf0;
           --hl-type: #6cc6e0; --hl-function: #8fb0ff; --hl-macro: #d9c26a; }
 }
 body { background: var(--bg); color: var(--fg); margin: 0 auto; max-width: 1100px;
        padding: 24px 16px; font: 15px/1.5 system-ui, sans-serif; }
+body.wide { max-width: 1600px; }
 h1 { font-size: 1.6em; margin: 0 0 4px; }
 h2 { margin-top: 32px; }
 p.lede { color: var(--muted); margin: 0 0 24px; max-width: 80ch; }
+/* the definition, folded (fold.js): its first sentence and the line after it, which fades out;
+   the height here is that at the full measure, and fold.js sets it for the measure in hand */
+.definition { max-width: 80ch; overflow: hidden; max-height: 4.5em;
+              -webkit-mask-image: linear-gradient(#000 calc(100% - 1.5em), transparent);
+              mask-image: linear-gradient(#000 calc(100% - 1.5em), transparent); }
+.definition.whole { max-height: none; -webkit-mask-image: none; mask-image: none; }
+.definition p { margin: 0 0 0.8em; }
+.definition p:last-child { margin-bottom: 0; }
+button.unfold { font: inherit; line-height: 1; padding: 6px 12px 6px 0; margin: 0 0 16px;
+                border: 0; background: none; color: var(--muted); cursor: pointer; }
+button.unfold:hover, button.unfold:focus-visible { color: var(--accent); }
+@media print { .definition { max-height: none; -webkit-mask-image: none; mask-image: none; }
+               button.unfold { display: none; } }
 nav.top { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 16px; font-size: 0.95em; }
 nav.top a { text-decoration: none; color: var(--muted); }
 nav.top a:first-child { color: var(--fg); font-weight: 600; }
@@ -34,18 +50,29 @@ th, td { border-bottom: 1px solid var(--line); padding: 6px 10px; text-align: le
          white-space: nowrap; vertical-align: middle; }
 th { font-weight: 600; }
 td.num, th.num { text-align: right; }
+/* a sortable table's heads (sort.js): an arrow beside each, the accent's where it sorts the table */
+th.sortable { cursor: pointer; }
+th button.sort { font: inherit; font-size: 0.85em; font-weight: normal; line-height: 1;
+                 padding: 0 2px; border: 0; background: none; color: var(--muted);
+                 cursor: pointer; opacity: 0.6; }
+th button.sort:hover, th button.sort:focus-visible { opacity: 1; }
+th[aria-sort] button.sort { color: var(--accent); opacity: 1; }
 td.cell { text-align: center; font-size: 0.85em; }
-td.cell a { text-decoration: none; display: block; }
+td.cell a, table.entries [data-k] a { text-decoration: none; display: block; }
 td.cell small { display: block; color: var(--muted); min-height: 1.4em; }
-td.pass { background: var(--pass); }
-td.refused, td.unsolved { background: var(--refused); }
-td.jumped, td.wrong { background: var(--wrong); }
-td.crashed, td.timeout { background: var(--crashed); }
+td.pass, .badge.pass { background: var(--pass); }
+td.refused, td.unsolved, .badge.refused, .badge.unsolved { background: var(--refused); }
+td.jumped, td.wrong, .badge.jumped, .badge.wrong { background: var(--wrong); }
+td.crashed, td.timeout, .badge.crashed, .badge.timeout { background: var(--crashed); }
+/* the outcome at a case's own number of frames, among those at others */
+td.own { box-shadow: inset 0 0 0 2px var(--accent); }
 td.missing { color: var(--muted); }
-td.wrap { white-space: normal; min-width: 12ch; max-width: 26ch; }
+/* a solver's languages, a pill each in the language's colour */
+.lang { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 0.85em;
+        line-height: 1.5; text-decoration: none; border: 1px solid var(--line); }
+a.lang:hover, a.lang:focus-visible { text-decoration: underline; }
 .wa { color: var(--muted); }
 td.case small { display: block; color: var(--muted); }
-table.grid td.case { width: 330px; white-space: normal; } table.grid td.cell { min-width: 92px; }
 details { margin: 0 0 12px; } summary { cursor: pointer; font-weight: 600; }
 /* a case's description, Markdown (harness/markdown.py): its text kept to a readable measure, its
    tables as wide as they need, and its math typeset by KaTeX */
@@ -65,11 +92,32 @@ details { margin: 0 0 12px; } summary { cursor: pointer; font-weight: 600; }
 td.why { white-space: normal; min-width: 240px; font-size: 0.9em; }
 .muted { color: var(--muted); }
 a { color: inherit; }
-.chip { font: inherit; font-size: 0.9em; padding: 2px 12px; border-radius: 999px; cursor: pointer;
-        border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
-tr[aria-current=true] .chip { background: var(--accent); border-color: var(--accent);
-                              color: var(--bg); }
-table.results th[scope=row] { font-weight: normal; }
+.pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.pick button, .chip { font: inherit; padding: 4px 12px; border-radius: 999px; cursor: pointer;
+               border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
+.chip[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+/* a case page's entries: the table of them all, a column each, picks the one shown below it */
+table.entries th, table.entries td { padding: 4px 10px; text-align: center; }
+table.entries th[scope=row] { text-align: left; font-weight: normal; color: var(--muted); }
+table.entries [data-k] { cursor: pointer; }
+/* the entry picked: its button filled, its column tinted (over an outcome's fill too) and
+   outlined */
+.pick button[aria-current=true] { background: var(--accent); border-color: var(--accent);
+                                  color: var(--bg); }
+.pick button[aria-current=true] .muted { color: inherit; opacity: 0.8; }
+table.entries [aria-current=true] { --sides: inset 2px 0 var(--accent), inset -2px 0 var(--accent);
+                                   box-shadow: var(--sides);
+                                   background-image: linear-gradient(var(--picked), var(--picked)); }
+table.entries th[aria-current=true] { color: var(--accent);
+                                      box-shadow: var(--sides), inset 0 2px var(--accent); }
+table.entries tr:last-child [aria-current=true] { box-shadow: var(--sides),
+                                                  inset 0 -2px var(--accent); }
+section.entry h3 { margin: 22px 0 6px; font-size: 1.05em; }
+section.entry > p { max-width: 80ch; }
+section.entry table { margin: 0 0 12px; }
+.badge { display: inline-block; font-size: 0.85em; padding: 0 8px; border-radius: 4px;
+         margin-right: 6px; }
+.badge.missing { border: 1px solid var(--line); color: var(--muted); }
 
 /* the viewer (viewer.js): the canvas, the names over it, and what the frame shown says */
 .stage { position: relative; }
@@ -81,21 +129,22 @@ table.results th[scope=row] { font-weight: normal; }
                0 0 3px var(--card); }
 .readout { position: absolute; left: 12px; top: 8px; margin: 0; pointer-events: none;
            font-size: 0.9em; font-variant-numeric: tabular-nums; max-width: 75%; }
-.controls { display: flex; gap: 10px; align-items: center; margin: 8px 0; }
-.controls[hidden] { display: none; }
-.controls input { flex: 1; accent-color: var(--accent); } #frame { min-width: 11ch; }
-.controls #play { min-width: 5.5em; }
+#controls { flex-wrap: nowrap; margin: 8px 0; }
+#controls[hidden] { display: none; }
+#time { flex: 1; min-width: 0; padding: 0; accent-color: var(--accent); }
+#frame { min-width: 11ch; }
+#play { min-width: 5.5em; }
 
 /* how far each frame is from the answer, a row a solver, on one logarithmic scale */
 #strips { margin: 12px 0; }
-.strip { display: grid; grid-template-columns: 110px 1fr; align-items: center; cursor: pointer; }
-.strip b { font-weight: normal; font-size: 0.9em; }
-.strip[aria-current=true] b { color: var(--accent); font-weight: 600; }
-.strip svg { display: block; width: 100%; height: 44px; overflow: visible; }
-.strip rect.pass { fill: var(--m-pass); } .strip rect.refused { fill: var(--m-refused); }
-.strip rect.unsolved { fill: var(--m-unsolved); } .strip rect.failed { fill: var(--m-failed); }
-.strip .base { stroke: var(--line); } .strip .near { stroke: var(--muted); stroke-dasharray: 3 3; }
-.strip .now { fill: var(--fg); fill-opacity: 0.1; }
+.run { display: grid; grid-template-columns: 110px 1fr; align-items: center; cursor: pointer; }
+.run b { font-weight: normal; font-size: 0.9em; }
+.run[aria-current=true] b { color: var(--accent); font-weight: 600; }
+.run svg { display: block; width: 100%; height: 44px; overflow: visible; }
+.run rect.pass { fill: var(--m-pass); } .run rect.refused { fill: var(--m-refused); }
+.run rect.unsolved { fill: var(--m-unsolved); } .run rect.failed { fill: var(--m-failed); }
+.run .base { stroke: var(--line); } .run .near { stroke: var(--muted); stroke-dasharray: 3 3; }
+.run .now { fill: var(--fg); fill-opacity: 0.1; }
 pre { background: var(--card); padding: 12px; border-radius: 6px; overflow-x: auto;
       font-size: 0.85em; margin: 6px 0 0; }
 /* an implementation's code, its tokens marked by harness/highlight.py (.p a JSON key) */
@@ -110,19 +159,91 @@ pre.code .m { color: var(--hl-macro); } pre.code .p { color: var(--hl-type); }
 .bar span:first-child { border-radius: 3px 0 0 3px; }
 .bar span:last-child { border-radius: 0 3px 3px 0; }
 .bar span:only-child { border-radius: 3px; }
-.bar .pass, .key .pass { background: var(--m-pass); }
-.bar .refused, .key .refused { background: var(--m-refused); }
-.bar .failed, .key .failed { background: var(--m-failed); }
-.bar .missing, .key .missing { background: var(--m-missing); }
+.bar .pass, .set .pass, .key .pass { background: var(--m-pass); }
+.bar .refused, .set .refused, .key .refused { background: var(--m-refused); }
+.bar .unsolved, .set .unsolved, .key .unsolved { background: var(--m-unsolved); }
+.bar .failed, .set .failed, .key .failed { background: var(--m-failed); }
+.bar .missing, .set .missing, .key .missing { background: var(--m-missing); }
 .key { white-space: nowrap; margin-right: 14px; display: inline-flex; align-items: center; }
 .key span { width: 10px; height: 10px; border-radius: 2px; margin-right: 5px;
             display: inline-block; }
 .legend { color: var(--muted); font-size: 0.9em; margin: 0 0 8px; }
 
-.bar .unsolved, .key .unsolved { background: var(--m-unsolved); }
+/* the overview's outcomes cell: a bar a case, time above the middle and memory below (overview.js) */
+td.spark, td.sums { --spark-h: 64px; padding-top: 4px; padding-bottom: 4px; }
+td.spark { line-height: 0; }
+canvas.spark { display: block; width: 280px; height: var(--spark-h); cursor: pointer; }
+/* its totals beside it, time level with the upper half and memory with the lower */
+td.sums span { display: block; line-height: calc(var(--spark-h) / 2); }
+
+table.entries th.k { font-size: 0.9em; }
+
+/* the overview's table of solvers, kept compact: a solver's name and languages on a line, and
+   under it its version and run, then its license and where it is used, each cut to the cell's
+   width (whole in its title); its means stacked, level with the halves of the outcomes graph */
+table.solvers th, table.solvers td { padding: 4px 7px; }
+table.solvers td.solver { width: 30ch; max-width: 30ch; }
+table.solvers .sname { white-space: nowrap; line-height: 1.6; }
+table.solvers td.solver small { display: block; white-space: nowrap; overflow: hidden;
+                                text-overflow: ellipsis; font-size: 0.8em; line-height: 1.45; }
+table.solvers .langs { margin-left: 4px; }
+table.solvers .langs .muted { margin: 0 2px; }
+table.solvers .lang { font-size: 0.72em; padding: 0 7px; line-height: 1.55; vertical-align: 1px; }
+table.solvers td.stack { --spark-h: 64px; font-size: 0.92em; }
+table.solvers td.stack > span { display: block; line-height: calc(var(--spark-h) / 2); }
+table.solvers td.num a { text-decoration: none; }
+table.solvers td.num a:hover { text-decoration: underline; }
+
+/* the overview's frame counts (overview.js): a bar a motion, standing side by side, a segment a
+   number of frames, the most at the foot */
+td.ladders small { display: block; margin-top: 3px; white-space: nowrap; }
+.sets { display: flex; gap: 1px; height: 40px; }
+.sets a { display: block; height: 100%; }
+.set { display: flex; flex-direction: column-reverse; gap: 1px; width: 4px; height: 100%; }
+.set span { display: block; flex: 1; }
+.sets a:hover .set { outline: 1px solid var(--accent); outline-offset: 1px; }
+.warn { color: var(--m-failed); text-decoration: none; white-space: nowrap; }
+
+/* the strip of every case */
+.strip { position: relative; }
+.strip canvas { display: block; width: 100%; cursor: pointer; }
 .tip { position: fixed; z-index: 10; pointer-events: none; max-width: 340px; padding: 8px 10px;
        background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); font-size: 0.85em; line-height: 1.4; }
 .tip[hidden] { display: none; }
 .tip b { display: block; }
 
+/* the explorer */
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; }
+.controls input[type=search] { flex: 1 1 240px; min-width: 0; }
+.controls input, .controls select, th select { font: inherit; color: var(--fg);
+               background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
+               padding: 4px 8px; }
+th select { font-size: 0.8em; padding: 1px 4px; font-weight: normal; max-width: 100%; }
+.active, .columns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+                    margin: 0 0 8px; }
+.active .chip::after { content: " ×"; color: var(--muted); }
+.chip { font-size: 0.85em; padding: 2px 10px; }
+.found { margin: 4px 0 8px; color: var(--muted); }
+.table-frame { overflow: auto; height: min(78vh, 900px); border: 1px solid var(--line);
+               border-radius: 6px; }
+.table-frame table { margin: 0; }
+table.explore thead th { position: sticky; top: 0; background: var(--bg); z-index: 2;
+                         vertical-align: bottom; }
+table.explore thead tr.tally th { top: calc(var(--head, 56px) - 1px); font-weight: normal;
+                                  font-size: 0.8em; }
+table.explore th.case, table.explore td.case { position: sticky; left: 0; background: var(--bg);
+                                               z-index: 1; }
+table.explore thead th.case { z-index: 3; }
+table.explore tbody tr { height: 48px; }
+table.explore td { padding: 0 8px; height: 48px; box-sizing: border-box; }
+table.explore td.case > div.cc { display: flex; align-items: center; gap: 8px; width: 340px;
+                                 max-width: 55vw; overflow: hidden; }
+table.explore td.case div.cc > div { min-width: 0; }
+table.explore td.case a.t { display: block; overflow: hidden; text-overflow: ellipsis; }
+table.explore td.case small { display: block; overflow: hidden; text-overflow: ellipsis; }
+table.explore td.cell, table.explore th.k { width: 128px; min-width: 128px; max-width: 128px; }
+table.explore th.k { white-space: normal; overflow-wrap: anywhere; }
+table.explore th.k select { width: 100%; }
+table.explore .bar { width: 100%; }
+tr.spacer td { padding: 0; border: 0; height: auto; }

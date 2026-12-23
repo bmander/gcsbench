@@ -1,0 +1,37 @@
+<!doctype html><html lang=en><head><meta charset=utf-8>
+<meta name=viewport content='width=device-width, initial-scale=1'>
+<title>gcsbench: geometric constraint solvers compared</title>
+<meta name=description content='A benchmark for geometric constraint solvers: the same sketches, figures in space and assemblies put to every solver, side by side.'>
+<link rel=stylesheet href='style.css'>
+<link rel=preload href='board.json' as=fetch crossorigin>
+<noscript><style>.definition { max-height: none; mask-image: none; -webkit-mask-image: none; }
+button.unfold { display: none; }</style></noscript>
+</head><body class=wide>
+{{nav index.html}}
+<h1>gcsbench</h1>
+<p class=lede>Geometric constraint solvers, put the same questions. Each case is a figure in words
+with a closed-form answer: some are solved once, some are driven or dragged and graded at every
+frame. Each solver states it in its own idioms, and passes when what was asked holds and the figure
+is the one a person would expect. A refusal ranks above a wrong answer, and no solver ranks above
+another. Open a solver for its cases, or a case to see every solver's answer move over the true one,
+and its code.</p>
+<h2>What is a geometric constraint solver?</h2>
+<div class=definition id=definition>
+<p><span class=first>A geometric constraint solver places points, lines, curves and solid parts so
+that everything said of them holds at once (e.g. this line touches that circle, this edge is 40
+long, these two faces are flush).</span> It is the part of a CAD system behind every sketch and every
+assembly: a dimension is changed or a part is dragged, and the rest follows.</p>
+<p>Each statement is an equation in the coordinates of the things it names, and the solver finds
+coordinates that satisfy them all. The hard part is that such equations seldom have one solution. A
+triangle with three given sides has a mirror image, and a linkage folds two ways at every joint, so a
+solver can satisfy every equation and still give a figure nobody wanted. A good one stays with the
+configuration it was given while the numbers change, and says what is still free, what is said twice
+and what cannot be true.</p>
+</div>
+<button type=button class=unfold aria-controls=definition aria-expanded=false
+        aria-label='Show the whole definition'>↓</button>
+<main id=board><p class=muted>Reading the board…</p></main>
+<noscript><p>The board is drawn by JavaScript from <a href='board.json'>board.json</a>.</p></noscript>
+<script type=module src='fold.js'></script>
+<script type=module src='overview.js'></script>
+</body></html>

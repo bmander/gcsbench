@@ -22,6 +22,9 @@
       "command": [
         "solvers/geomsolver/target/release/gcsbench-geomsolver"
       ],
+      "binary": [
+        "solvers/geomsolver/target/release/gcsbench-geomsolver"
+      ],
       "source": "solvers/geomsolver/cases/{category}/{name_snake}.sv"
     },
     {
@@ -54,6 +57,9 @@
         "node",
         "solvers/planegcs/run.js"
       ],
+      "binary": [
+        "solvers/planegcs/node_modules/@salusoft89/planegcs/dist/planegcs_dist/planegcs.*"
+      ],
       "source": "solvers/planegcs/cases/{category}/{name}.js",
       "refuses": {
         "space": "a solver of plane sketches: it has no geometry in space",
@@ -79,6 +85,9 @@
       "command": [
         "solvers/solvespace/bin/run"
       ],
+      "binary": [
+        "solvers/solvespace/bin/run"
+      ],
       "source": "solvers/solvespace/cases/{category}/{name_snake}.cpp"
     },
     {
@@ -97,6 +106,9 @@
       "command": [
         "solvers/ondsel/.venv/bin/python",
         "solvers/ondsel/run.py"
+      ],
+      "binary": [
+        "solvers/ondsel/.venv/lib/python3*/site-packages/pyondsel/_pyondsel.*"
       ],
       "source": "solvers/ondsel/cases/{category}/{name_snake}.py"
     },
@@ -120,6 +132,9 @@
         "solvers/ezpz/Cargo.toml"
       ],
       "command": [
+        "solvers/ezpz/target/release/gcsbench-ezpz"
+      ],
+      "binary": [
         "solvers/ezpz/target/release/gcsbench-ezpz"
       ],
       "source": "solvers/ezpz/src/{category}/{name_snake}.rs",

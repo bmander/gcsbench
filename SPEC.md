@@ -213,13 +213,18 @@ knowing. So a `move` or a `drag` is run again with a quarter, a half, twice and 
 and an `edit` in 1, 2, 4, 8 and 16 steps. The board gives the **fewest frames** from which every
 number tried, upward, passes. It does not change the outcome, which is the case's own number's.
 
-### Time
+### Time and memory
 
 Times are the median over a case's frames, on the machine named in the results. They are for scale:
 a solver called through WebAssembly or Python is timed through it, and the page says which it is.
+
+Memory is the most the runner held resident at once in the case's own run, the language it runs in
+included. A solver's **binary** is the files `solvers.json` lists for it, as built. None of this is
+graded.
 
 ## Results
 
 `results/<solver>.json` holds, for every case, the outcome and its reason, and for every frame where
 everything stood, the largest miss (`miss`), the distance from the answer (`stray`) and the time.
-The site is made from these alone.
+Beside them are the peak memory of each case (`peak_mb`) and the size of the solver's `binary`. The site
+is made from these, the cases and the implementations alone.
