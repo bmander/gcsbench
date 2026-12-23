@@ -26,3 +26,5 @@
 "plane/sixteen-bars-moving" = "no points: each pin is a part that slides on the plane"
 "space/prism-with-struts-at-their-longest" = "no points: each is a part that may turn as it likes"
 "space/ball-of-struts" = "no points: each is a part that may turn as it likes"
+"plane/hanging-chain" = "no points, and nothing that makes a height the least: each link is a rigid bar, and the pull along it is drawn beside it"
+"plane/longest-ladder-round-a-corner" = "its parts are rigid, and nothing makes a length the least: the ladder is a line that slides through its ends, square to the way from the corner to the point it turns about"

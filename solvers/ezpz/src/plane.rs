@@ -12,9 +12,11 @@ mod four_bar;
 mod four_bar_counted;
 mod four_bar_nearly_folding;
 mod girder_curled;
+mod hanging_chain;
 mod incircle;
 mod jansen_leg;
 mod line_touching_two_conics;
+mod longest_ladder_round_a_corner;
 mod malfatti;
 mod malfatti_from_the_wrong_corners;
 mod pappus_counted;
@@ -55,9 +57,11 @@ pub fn case(id: &str) -> Option<Case> {
         "plane/four-bar-counted" => Case::Diagnose(four_bar_counted::state),
         "plane/four-bar-nearly-folding" => Case::Solve(four_bar_nearly_folding::state),
         "plane/girder-curled" => Case::Solve(girder_curled::state),
+        "plane/hanging-chain" => Case::Solve(hanging_chain::state),
         "plane/incircle" => Case::Solve(incircle::state),
         "plane/jansen-leg" => Case::Solve(jansen_leg::state),
         "plane/line-touching-two-conics" => Case::Solve(line_touching_two_conics::state),
+        "plane/longest-ladder-round-a-corner" => Case::Solve(longest_ladder_round_a_corner::state),
         "plane/malfatti" => Case::Solve(malfatti::state),
         "plane/malfatti-from-the-wrong-corners" => Case::Solve(malfatti_from_the_wrong_corners::state),
         "plane/pappus-counted" => Case::Diagnose(pappus_counted::state),

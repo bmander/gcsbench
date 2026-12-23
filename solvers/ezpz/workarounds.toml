@@ -8,3 +8,5 @@
 "plane/shape-scaled-between-walls" = "no scalable set: each point is held by its angles at A and B"
 "plane/elliptical-gears" = "no ellipse and no rolling: where the two touch, each is taken for the other's mirror image, and only their foci are drawn"
 "plane/ellipse-in-a-pentagon" = "no ellipse: a focus, and the feet of the squares from it to the sides"
+"plane/hanging-chain" = "no equations and nothing that makes a height the least: the pull along each link is drawn beside it"
+"plane/longest-ladder-round-a-corner" = "nothing that makes a length the least: the ladder is square to the way from the corner to the point it turns about"

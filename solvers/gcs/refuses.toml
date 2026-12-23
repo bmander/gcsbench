@@ -2,3 +2,7 @@
 "space/bead-along-a-wire" = "it measures along curves in a plane, and not along one in space"
 "assembly/bump-rolled-on-a-bump" = "the faces of its parts are flat, round or conical, and nothing it has rolls on a surface"
 "assembly/geneva-wheel" = "shapes that touch stop a motion, and do not push one another; and its joints hold all the time"
+"assembly/ball-rolled-round-a-square" = "nothing it has rolls, but a gear on a gear and a pinion on a rack"
+"assembly/pencil-rolled-across-a-desk" = "shapes that touch stop a motion, and do not hold one another from sliding; and its joints hold all the time"
+"assembly/ratchet" = "shapes that touch stop a motion, and do not push one another; and its joints hold all the time"
+"space/twelve-points-as-far-apart-as-can-be" = "it has nothing that makes a distance as great as it can be"

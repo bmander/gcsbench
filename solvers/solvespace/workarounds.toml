@@ -35,3 +35,6 @@
 "plane/malfatti-from-the-wrong-corners" = "no tangency of two circles: a point on both and on the line of their centers"
 "assembly/sheet-folded-by-miura" = "no rigid part and no hinge: free workplanes that share the two corners at each crease"
 "assembly/arm-past-its-wrist" = "no rigid part and no hinge: free workplanes, each pair with an origin and a direction in common"
+"plane/hanging-chain" = "no equations and nothing that makes a height the least: the pull along each link is drawn beside it"
+"plane/longest-ladder-round-a-corner" = "nothing that makes a length the least: the ladder is square to the way from the corner to the point it turns about"
+"assembly/dodecahedron-folded-from-its-net" = "no rigid part and no hinge: free workplanes that share the two corners at each edge"

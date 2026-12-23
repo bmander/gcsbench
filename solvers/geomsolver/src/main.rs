@@ -22,14 +22,14 @@ use std::io::BufRead;
 use std::time::Instant;
 
 /// What the pointer pulls, in the cases that have one.
-const DRAGGED: [(&str, &str); 14] =
+const DRAGGED: [(&str, &str); 15] =
     [("plane/two-bar-arm-dragged", "T"), ("plane/rounded-rectangle-dragged", "M"),
      ("plane/arm-stretched-dragged", "T"), ("plane/trammel-dragged", "T"),
      ("plane/rod-against-a-stop-dragged", "P"), ("space/rod-over-hills-dragged", "P"),
      ("space/rod-on-two-wires-dragged", "P"), ("assembly/sarrus-dragged", "grip of top"),
      ("assembly/lamp-dragged", "bulb of head"), ("plane/saw-blade-dragged", "T[0]"),
      ("assembly/crane-trolley-dragged", "hook of trolley"), ("assembly/scissor-lift-dragged", "grip of platform"),
-     ("plane/butterfly-dragged", "A"), ("assembly/blocks-pushed-dragged", "grip of b")];
+     ("plane/butterfly-dragged", "A"), ("plane/coin-dragged-past-two-posts", "P"), ("assembly/blocks-pushed-dragged", "grip of b")];
 
 /// The cases a hand would drag in looking straight down, as at a map.
 const FROM_ABOVE: [&str; 2] = ["space/rod-over-hills-dragged", "assembly/crane-trolley-dragged"];
@@ -237,7 +237,8 @@ impl Drawing {
         let sk = &self.sketch;
         match numbers {
             1 => {
-                vec![sk.params[radius(&self.made, name) as usize].value]
+                let (p, scale) = number(&self.made, sk, name);
+                vec![sk.params[p as usize].value * scale]
             }
             2 => {
                 let (x, y) = sk.point_xy(drawn(&self.made, name).expect(name).i());
@@ -284,6 +285,16 @@ fn numbered(name: &str) -> Option<(&str, usize)> {
     Some((base, k.parse().ok()?))
 }
 
+/// A case's number, and how many of its units go to one of the document's: an unknown the document declares, whose
+/// angles are in degrees, or a radius.
+fn number(made: &Elaborated, sk: &Sketch, name: &str) -> (u32, f64) {
+    match sk.free_vars.get(name) {
+        Some(&p) if sk.declared[name].dim == Dim::ANGLE => (p, 1f64.to_radians()),
+        Some(&p) => (p, 1.0),
+        None => (radius(made, name), 1.0),
+    }
+}
+
 /// A case's number, `r` or `r1`: the radius of the drawing's `coin` or its one circle, or of its `c[0]`; from
 /// `r0` on, of its `coin[0]`.
 fn radius(made: &Elaborated, name: &str) -> u32 {
@@ -316,7 +327,8 @@ fn put(made: &Elaborated, sk: &mut Sketch, name: &str, at: &[f64]) {
         }
     }
     if at.len() == 1 {
-        set(radius(made, name), at[0]);
+        let (p, scale) = number(made, &made.sketch, name);
+        set(p, at[0] / scale);
     }
     if at.len() == 7 {
         let chart = made.sketch.frames[frame(&made.sketch, name)].chart.as_ref().expect("a plane");
