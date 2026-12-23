@@ -36,8 +36,6 @@ def main():
     spec = importlib.util.spec_from_file_location("implementation", path)
     implementation = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(implementation)
-    if hasattr(implementation, "REFUSES"):
-        return say(status="refused", reason=implementation.REFUSES)
     say(status="ready")
     at = json.loads(sys.stdin.readline())["start"]
     for line in sys.stdin:

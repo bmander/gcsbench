@@ -1,0 +1,7 @@
+# The cases this solver has no way to state, and why (SPEC.md, "An implementation").
+"plane/cable-lengthened" = "it has lines, circles and arcs, and no spline"
+"plane/cam-with-a-drawn-profile" = "it has lines, circles and arcs, and no spline"
+"plane/circle-of-curvature" = "it has lines, circles and arcs, and no spline"
+"plane/coin-between-curves" = "it has lines, circles and arcs, and no spline"
+"plane/road-blend" = "it has lines, circles and arcs, and no spline"
+"plane/rod-against-a-stop-dragged" = "its dimensions are equalities: it has no limits"

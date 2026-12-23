@@ -26,10 +26,6 @@ if (!existsSync(file)) {
   process.exit(2);
 }
 const implementation = await import(pathToFileURL(file));
-if (implementation.refuses) {
-  say({ status: "refused", reason: implementation.refuses });
-  process.exit(0);
-}
 const module = await init_planegcs_module();
 const gcs = new GcsWrapper(new module.GcsSystem(), module);
 // 100 by default, which a sketch with a redundant tangency can need more than; it costs the others nothing
@@ -43,7 +39,12 @@ let built = false;
 
 for (let asks = await hear(); asks; asks = await hear()) {
   const began = performance.now();
-  if (!built) gcs.push_primitives_and_params(implementation.sketch(start));
+  if (!built) {
+    for (const o of implementation.sketch(start)) {
+      if (o.type === "param") gcs.push_sketch_param(o.name, o.value, !o.free);
+      else gcs.push_primitive(o);
+    }
+  }
   built = true;
   implementation.frame?.(gcs, asks.numbers);
   const status = gcs.solve();

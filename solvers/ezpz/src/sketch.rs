@@ -38,6 +38,19 @@ impl Sketch {
         DatumPoint::new_xy(self.ids[name][0], self.ids[name][1])
     }
 
+    /// A point the case does not name, which starts at (x, y).
+    pub fn helper(&mut self, name: &str, [x, y]: [f64; 2]) -> DatumPoint {
+        if !self.ids.contains_key(name) {
+            let ids = [x, y].map(|v| {
+                let id = self.next.next_id();
+                self.guesses.push((id, v));
+                id
+            });
+            self.ids.insert(name.to_string(), ids.to_vec());
+        }
+        self.point(name)
+    }
+
     /// The point, held where it started.
     pub fn fixed(&mut self, name: &str) -> DatumPoint {
         let (p, at) = (self.point(name), self.start[name].clone());

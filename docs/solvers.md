@@ -1,7 +1,9 @@
 # The solvers
 
-The aim is every constraint solver behind an application on
-[brepbench.org's list](https://brepbench.org/applications.html). This is where each stands.
+The five on the board are there to be measured against [the list of what a dream solver can
+do](dream.md), and more cases matter more now than more solvers. The rest of this page is every
+constraint solver behind an application on [brepbench.org's
+list](https://brepbench.org/applications.html), and where each stands.
 
 ## On the board
 
@@ -13,7 +15,7 @@ The aim is every constraint solver behind an application on
 | OndselSolver | FreeCAD's assemblies | `pyondsel`, Python |
 | ezpz | Zoo Design Studio | its Rust crate |
 
-## With source to build from, not yet added
+## With source to build from, not on the board
 
 - **Libraries used by others:** SketchSolve (Macad|3D); NLopt and CasADi, as CadQuery's sketches and
   assemblies pose their constraints to them; brepkit's (brepjs); next.BREP's (BREPcode, next.BREP.io).

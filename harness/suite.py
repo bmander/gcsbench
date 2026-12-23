@@ -6,7 +6,8 @@ import re
 import tomllib
 from itertools import groupby
 
-from formula import FUNCTIONS, Pose, Vec, evaluate
+import freeform
+from formula import FUNCTIONS, Pose, Vec, evaluate, names_in, value
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CATEGORIES = {"plane": "Plane geometry", "space": "Geometry in space", "assembly": "Assemblies"}
@@ -17,6 +18,9 @@ HOLDS = 1e-6
 NEAR = 1e-3
 # and where it is dragged: the pointer is a wish, which many solvers meet only nearly
 NEAR_DRAGGED = 1e-2
+# a condition that reads the first and none of the second is of directions alone
+DIRECTIONS = r"\b(along|angle|tangent|normal|binormal)\("
+LENGTHS = r"\b(at|dist|off|nearest|span)\("
 
 
 class Case:
@@ -34,6 +38,8 @@ class Case:
         self.sends = meta.get("sends", [])
         self.pointer = meta.get("drag")
         self.near = NEAR_DRAGGED if self.pointer else NEAR
+        self.shapes = {name: (table, {n for p in leaves(table["poles"]) for n in names_in(p)})
+                       for name, table in meta.get("shapes", {}).items()}
         self.start = self.answer(0.0, "start" if "start" in meta else "answer")
         self.names = list(self.start)
         self.check()
@@ -54,7 +60,7 @@ class Case:
             bad("a solve has one frame and is sent no numbers")
         if self.task == "drag" and self.pulled() not in self.names:
             bad(f"drags {self.pulled()}, which it does not name")
-        for name in self.names:
+        for name in [*self.names, *meta_names(self.meta)]:
             if name in FUNCTIONS or name == "pi":
                 bad(f"{name} is a function's name")
         if self.task == "diagnose":
@@ -75,10 +81,20 @@ class Case:
 
     def scope(self, s):
         """The names a formula may read at `s`, from 0 at the start to 1 at the last frame."""
-        scope = {"s": s}
+        if not hasattr(self, "still"):   # the shapes made of numbers alone, which never move
+            self.still = {k: freeform.made(t, {}, evaluate) for k, (t, names) in self.shapes.items()
+                          if not names}
+        scope = {"s": s, **self.still}
         for name, formula in self.meta.get("let", {}).items():
             scope[name] = evaluate(formula, scope)
+            self.shape(scope, {name})
         return scope
+
+    def shape(self, scope, changed):
+        """Make in `scope` the shapes with a pole among the `changed` names, once they are all there."""
+        for name, (table, names) in self.shapes.items():
+            if names & changed and names <= scope.keys():
+                scope[name] = freeform.made(table, scope, evaluate)
 
     def sent(self, s):
         """The numbers a solver is sent at `s`."""
@@ -89,19 +105,26 @@ class Case:
         """Where the answer puts each thing it names, at `s`."""
         scope, out = self.scope(s), {}
         for name, formula in self.meta.get(table, {}).items():
-            out[name] = evaluate(formula, {**scope, **out})
+            scope[name] = out[name] = evaluate(formula, scope)
+            self.shape(scope, {name})
         return out
 
     def misses(self, values, s):
-        """Each condition, with how far it is from holding: a length over the case's size, or a pure
-        number where the condition is of directions alone."""
+        """Each condition, with how far it is from holding: a length over the case's size, a curvature
+        times it, or a pure number where the condition is of directions alone."""
         scope = {**self.scope(s), **values}
+        self.shape(scope, set(values))
         for text in self.holds:
-            left, right = text.split("=")
+            left, sign, right = re.split(r"(>?=)", text)
             miss = evaluate(left, scope) - evaluate(right, scope)
-            miss = abs(miss) if isinstance(miss, float) else max(map(abs, miss))
-            pure = re.search(r"\b(along|angle)\(", text) and not re.search(r"\b(at|dist|off)\(", text)
-            yield text, miss if pure else miss / self.size
+            miss = max(0.0, -miss) if sign == ">=" else abs(miss) if isinstance(miss, (int, float)) \
+                else max(map(abs, miss))
+            if re.search(r"\bcurvatures?\(", text) and not re.search(LENGTHS, text):
+                yield text, miss * self.size
+            elif re.search(DIRECTIONS, text) and not re.search(LENGTHS, text):
+                yield text, miss
+            else:
+                yield text, miss / self.size
 
     def stray(self, values, s):
         """How far `values` stands from the answer, over the case's size: the farthest any named thing
@@ -119,6 +142,23 @@ class Case:
                 worst, which = far / self.size, name
         return worst, which
 
+    def read(self, at):
+        """The things of a reply that the case names, as values."""
+        return {k: value(at[k]) for k in self.names}
+
+    def shapes_at(self, values, s):
+        """The poles of every shape that moves, with everything standing at `values`."""
+        moving = [name for name, (_, names) in self.shapes.items() if names]
+        if not moving:
+            return {}
+        scope = {**self.scope(s), **values}
+
+        def poles(table):
+            rows = table["poles"] if "degrees" in table else [table["poles"]]
+            out = [[list(evaluate(p, scope)) for p in row] for row in rows]
+            return out if "degrees" in table else out[0]
+        return {name: poles(self.shapes[name][0]) for name in moving}
+
     def corners(self, part):
         """Points of a part that together tell where it stands: its shapes' own corners."""
         out = []
@@ -126,8 +166,11 @@ class Case:
             if "box" in shape:
                 a, b = shape["box"][:3], shape["box"][3:]
                 out += [(x, y, z) for x in (a[0], b[0]) for y in (a[1], b[1]) for z in (a[2], b[2])]
-            else:
-                out += [tuple(shape["cylinder"][:3]), tuple(shape["cylinder"][3:6])]
+            elif "ball" in shape:
+                out += [tuple(shape["ball"][:3])]
+            else:   # a cylinder, a cone or a ring
+                (numbers,) = shape.values()
+                out += [tuple(numbers[:3]), tuple(numbers[3:6])]
         # a cylinder alone would not see its own spin
         r = max(max(map(abs, p)) for p in out)
         return out + [(r, 0, 0), (0, r, 0), (0, 0, r)]
@@ -181,6 +224,15 @@ def repeated(meta):
     return out
 
 
+def leaves(nested):
+    """The entries of lists in lists, as text."""
+    return [x for v in nested for x in leaves(v)] if isinstance(nested, list) else [str(nested)]
+
+
+def meta_names(meta):
+    return [*meta.get("let", {}), *meta.get("shapes", {})]
+
+
 def length_of(v):
     return sum(a * a for a in v) ** 0.5
 
@@ -207,6 +259,20 @@ def cases():
 def solvers():
     with open(os.path.join(ROOT, "solvers.json"), encoding="utf-8") as f:
         return json.load(f)["solvers"]
+
+
+def flags(solver, name):
+    """What a solver's refuses.toml, workarounds.toml or elegance.toml says, by case id."""
+    path = os.path.join(ROOT, "solvers", solver["name"], f"{name}.toml")
+    if not os.path.exists(path):
+        return {}
+    with open(path, "rb") as f:
+        return tomllib.load(f)
+
+
+def refusal(solver, case):
+    """Why a solver has no way to state a case, or None where it has one."""
+    return solver.get("refuses", {}).get(case.category) or flags(solver, "refuses").get(case.id)
 
 
 def source(solver, case):

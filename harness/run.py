@@ -21,7 +21,7 @@ import sys
 import time
 
 from formula import numbers, value
-from suite import HOLDS, ROOT, cases, solvers, source
+from suite import HOLDS, ROOT, cases, refusal, solvers, source
 
 # best first: the outcome of a motion is its worst frame's
 OUTCOMES = ("pass", "refused", "unsolved", "jumped", "wrong", "crashed", "timeout", "missing")
@@ -176,7 +176,7 @@ def worst(rows):
 
 
 def run_case(solver, case):
-    refuses = solver.get("refuses", {}).get(case.category)
+    refuses = refusal(solver, case)
     if refuses:
         return {"outcome": "refused", "why": refuses, "frames": []}
     if not os.path.exists(os.path.join(ROOT, source(solver, case))):

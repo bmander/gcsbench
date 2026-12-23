@@ -21,3 +21,5 @@
 "assembly/kaleidocycle-counted" = "no rigid part: free workplanes"
 "assembly/bennett-counted" = "no rigid part: free workplanes, and points off them held square to them"
 "assembly/door-counted" = "no rigid part: a free workplane, and points off it held square to it"
+"plane/ellipse-in-a-corner" = "no ellipse: its foci, the feet of the squares from them to the sides, and one focus's mirror images"
+"space/ball-among-four" = "no surface but a plane: a radius drawn to each, as long as the drop to the plane"

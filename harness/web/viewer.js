@@ -14,7 +14,8 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 const $ = (id) => document.getElementById(id);
 const box = $('viewer');
 const scene = await (await fetch(box.dataset.scene)).json();
-const flat = Object.values(scene.start).every((v) => v.length < 3);
+const flat = Object.values(scene.start).every((v) => v.length < 3)
+  && Object.values(scene.shapes).every((s) => (s.poles ?? [[0]]).flat(s.degrees.length - 1)[0].length < 3);
 const last = scene.truth.length - 1;
 const state = { solver: null, frame: last };
 
@@ -37,6 +38,14 @@ world.add(drawn);
 
 const bounds = new THREE.Box3();
 for (const at of [...scene.truth, ...scene.path]) reach(at);
+for (const shape of scene.draw.still ?? []) bounds.expandByObject(new THREE.Mesh(shaped(shape)));
+for (const p of (scene.draw.lines ?? []).flat()) if (typeof p[0] === 'number') bounds.expandByPoint(place(p));
+scene.moving.forEach((moving, k) => {
+  for (const [name, s] of Object.entries(scene.shapes)) {
+    const on = s.on ? pose(scene.truth[k][s.on]) : new THREE.Matrix4();
+    for (const row of sampled(name, moving)) for (const p of row) bounds.expandByPoint(p.applyMatrix4(on));
+  }
+});
 const middle = bounds.getCenter(new THREE.Vector3());
 const radius = Math.max(bounds.getSize(new THREE.Vector3()).length() / 2, scene.size / 10);
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -20 * radius, 20 * radius);
@@ -63,7 +72,12 @@ function radiusOf(at, r) {
 function reach(at) {
   for (const [c, r] of scene.draw.circles ?? []) {
     const wide = radiusOf(at, r);
+    if (typeof c !== 'string') continue; // a circle that is held may be far larger than the figure
     for (const way of [-wide, wide]) bounds.expandByPoint(place(at[c]).add(new THREE.Vector3(way, way, 0)));
+  }
+  for (const [c, r] of scene.draw.balls ?? []) {
+    const wide = radiusOf(at, r);
+    for (const way of [-wide, wide]) bounds.expandByPoint(place(at[c]).add(new THREE.Vector3(way, way, way)));
   }
   for (const [name, v] of Object.entries(at)) {
     if (v.length === 1) continue;
@@ -73,8 +87,9 @@ function reach(at) {
 }
 
 function corners(part) {
-  return scene.parts[part].flatMap(({ box: b, cylinder: c }) => {
-    if (c) return [c.slice(0, 3), c.slice(3, 6)].map((p) => new THREE.Vector3(...p));
+  return scene.parts[part].flatMap(({ box: b, ...round }) => {
+    const [c] = Object.values(round);
+    if (c) return [c.slice(0, 3), c.slice(3, 6)].filter((p) => p.length === 3).map((p) => new THREE.Vector3(...p));
     return [0, 1, 2, 3, 4, 5, 6, 7].map((i) => new THREE.Vector3(b[i & 1 ? 3 : 0], b[i & 2 ? 4 : 1], b[i & 4 ? 5 : 2]));
   });
 }
@@ -109,15 +124,17 @@ function draw() {
   const { frame } = state;
   const truth = scene.truth[frame];
   const answer = frame ? answers()[frame - 1]?.at : truth;
+  const moving = frame ? answers()[frame - 1]?.moving : scene.moving[0];
+  still();
   for (const f of scene.draw.floor ?? []) floor(f);
   for (const tracer of scene.draw.trace ?? []) {
     if (scene.path.length) polyline(scene.path.map((at) => traced(at, tracer)), '--muted', 1, 0.8);
     const run = answers().slice(0, frame).map((f) => f.at && traced(f.at, tracer));
     if (frame) polyline([traced(scene.truth[0], tracer), ...run.filter(Boolean)], '--accent', 1.5, 0.7);
   }
-  if (scene.task !== 'diagnose') figure(truth, true);
+  if (scene.task !== 'diagnose') figure(truth, true, scene.moving[frame]);
   if (answer) {
-    figure(answer, false);
+    figure(answer, false, moving);
     // where it strayed: from each thing to where it should be
     for (const name of Object.keys(truth)) {
       if (truth[name].length === 1) continue;
@@ -130,15 +147,94 @@ function draw() {
   render();
 }
 
-function figure(at, ghost) {
+/** What never moves: the case's own surroundings, and the curves and surfaces that are held. */
+function still() {
+  const colour = PARTS()[1];
+  for (const shape of scene.draw.still ?? []) {
+    const geometry = shaped(shape);
+    drawn.add(new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ color: colour, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })));
+    drawn.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 30), new THREE.LineBasicMaterial({ color: ink('--fg'), transparent: true, opacity: 0.35 })));
+  }
+  for (const [name, s] of Object.entries(scene.shapes)) if (s.poles && !s.on) freeform(name, {}, new THREE.Matrix4(), '--fg', 2, 0.7, colour);
+}
+
+/** A curve or a surface, where `on` puts it. A surface is a sheet with the lines its parameters run along. */
+function freeform(name, moving, on, tone, width, opacity, colour) {
+  const rows = sampled(name, moving);
+  for (const row of rows) for (const p of row) p.applyMatrix4(on);
+  if (rows.length === 1) return polyline(rows[0], tone, width, opacity);
+  const [n, m] = [rows.length, rows[0].length];
+  const geometry = new THREE.BufferGeometry().setFromPoints(rows.flat());
+  const index = [];
+  for (let i = 0; i + 1 < n; i++) {
+    for (let j = 0; j + 1 < m; j++) {
+      const a = i * m + j;
+      index.push(a, a + m, a + 1, a + 1, a + m, a + m + 1);
+    }
+  }
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  if (colour) drawn.add(new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ color: colour, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false })));
+  for (let i = 0; i < n; i += 4) polyline(rows[i], tone, 1, i % (n - 1) ? 0.35 : 0.8);
+  for (let j = 0; j < m; j += 4) polyline(rows.map((r) => r[j]), tone, 1, j % (m - 1) ? 0.35 : 0.8);
+}
+
+/** The points a shape is drawn through: one row for a curve, and for a surface a row for each place along u. */
+function sampled(name, moving) {
+  const s = scene.shapes[name];
+  const poles = s.poles ?? moving[name];
+  const curve = s.degrees.length === 1;
+  const rows = curve ? [poles] : poles;
+  const weights = s.weights ? (curve ? [s.weights] : s.weights) : rows.map((r) => r.map(() => 1));
+  const [knots, degree] = [s.knots.at(-1), s.degrees.at(-1)];
+  const lifted = rows.map((r, i) => r.map((p, j) => [...p.map((x) => x * weights[i][j]), weights[i][j]]));
+  const along = lifted.map((r) => spread(knots, curve ? 48 : 12).map((t) => deBoor(degree, knots, r, t)));
+  const flatten = ([...p]) => { const w = p.pop(); return place(p.map((x) => x / w)); };
+  if (curve) return [along[0].map(flatten)];
+  return spread(s.knots[0], 12).map((u) => along[0].map((_, j) => flatten(deBoor(s.degrees[0], s.knots[0], along.map((r) => r[j]), u))));
+}
+
+/** `count` places in each stretch between knots, and the last knot. */
+function spread(knots, count) {
+  const own = [...new Set(knots)];
+  return [...own.slice(1).flatMap((b, i) => Array.from({ length: count }, (_, k) => own[i] + (b - own[i]) * k / count)), own.at(-1)];
+}
+
+function deBoor(p, knots, poles, t) {
+  let i = p;
+  while (i < poles.length - 1 && t >= knots[i + 1]) i++;
+  const d = poles.slice(i - p, i + 1);
+  for (let r = 1; r <= p; r++) {
+    for (let j = p; j >= r; j--) {
+      const [a, b] = [knots[i - p + j], knots[i + 1 + j - r]];
+      const w = (t - a) / (b - a);
+      d[j] = d[j].map((x, k) => (1 - w) * d[j - 1][k] + w * x);
+    }
+  }
+  return d[p];
+}
+
+function figure(at, ghost, moving) {
   const tone = ghost ? '--muted' : '--accent';
   const [width, opacity] = ghost ? [5, 0.3] : [2.5, 1];
   for (const [a, b] of scene.draw.lines ?? []) polyline([traced(at, a), traced(at, b)], tone, width, opacity);
   for (const [c, r] of scene.draw.circles ?? []) {
-    const o = place(at[c]);
+    const o = traced(at, c);
     const wide = radiusOf(at, r);
     polyline(Array.from({ length: 97 }, (_, i) => new THREE.Vector3(
       o.x + wide * Math.cos(i * Math.PI / 48), o.y + wide * Math.sin(i * Math.PI / 48), o.z)), tone, width, opacity);
+  }
+  for (const [c, r] of scene.draw.balls ?? []) {
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(radiusOf(at, r), 32, 20), new THREE.MeshLambertMaterial({
+      color: ghost ? ink('--muted') : PARTS()[0], transparent: true, opacity: ghost ? 0.25 : 0.7, depthWrite: !ghost }));
+    ball.position.copy(place(at[c]));
+    drawn.add(ball);
+  }
+  for (const [name, s] of Object.entries(scene.shapes)) {
+    if (s.poles && !s.on) continue;
+    const on = s.on ? pose(at[s.on]) : new THREE.Matrix4();
+    const colour = s.on && !ghost ? PARTS()[Object.keys(at).indexOf(s.on) % 3] : null;
+    freeform(name, moving, on, s.on && !ghost ? '--fg' : tone, width, opacity, colour);
   }
   Object.entries(at).forEach(([name, v], i) => {
     if (v.length === 7) return solid(name, v, PARTS()[i % 3], ghost);
@@ -152,18 +248,8 @@ function figure(at, ghost) {
 
 function solid(name, v, colour, ghost) {
   const part = new THREE.Group();
-  for (const { box: b, cylinder: c } of scene.parts[name]) {
-    let geometry;
-    if (b) {
-      geometry = new THREE.BoxGeometry(b[3] - b[0], b[4] - b[1], b[5] - b[2]);
-      geometry.translate((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2);
-    } else {
-      const [from, to] = [new THREE.Vector3(...c.slice(0, 3)), new THREE.Vector3(...c.slice(3, 6))];
-      const way = to.clone().sub(from);
-      geometry = new THREE.CylinderGeometry(c[6], c[6], way.length(), 40);
-      geometry.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), way.normalize()));
-      geometry.translate(...from.add(to).multiplyScalar(0.5).toArray());
-    }
+  for (const shape of scene.parts[name]) {
+    const geometry = shaped(shape);
     if (!ghost) part.add(new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ color: colour })));
     const edges = new THREE.EdgesGeometry(geometry, 30);
     const line = new THREE.LineBasicMaterial({ color: ghost ? ink('--muted') : ink('--fg'), transparent: true, opacity: ghost ? 0.8 : 0.35 });
@@ -171,6 +257,27 @@ function solid(name, v, colour, ghost) {
   }
   part.applyMatrix4(pose(v));
   drawn.add(part);
+}
+
+/** The body of one entry of [parts] or of `still` (SPEC.md, "A case"). */
+function shaped({ box: b, ball, ...round }) {
+  if (b) {
+    const geometry = new THREE.BoxGeometry(b[3] - b[0], b[4] - b[1], b[5] - b[2]);
+    return geometry.translate((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2);
+  }
+  if (ball) return new THREE.SphereGeometry(ball[3], 32, 20).translate(...ball.slice(0, 3));
+  const [[kind, c]] = Object.entries(round);
+  const [from, to] = [new THREE.Vector3(...c.slice(0, 3)), new THREE.Vector3(...c.slice(3, 6))];
+  const way = to.clone().sub(from);
+  const up = new THREE.Vector3(0, 1, 0);
+  if (kind === 'ring') {
+    const geometry = new THREE.TorusGeometry(c[6], c[7], 20, 64).rotateX(Math.PI / 2);
+    geometry.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(up, way.normalize()));
+    return geometry.translate(...from.toArray());
+  }
+  const geometry = new THREE.CylinderGeometry(kind === 'cone' ? 0 : c[6], c[6], way.length(), 40);
+  geometry.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(up, way.normalize()));
+  return geometry.translate(...from.add(to).multiplyScalar(0.5).toArray());
 }
 
 function polyline(points, tone, width, opacity) {
@@ -205,9 +312,10 @@ function floor([ox, oy, oz, ux, uy, uz, vx, vy, vz]) {
   polyline([...square, o], '--muted', 1, 0.5);
 }
 
-/** The point a trace follows: a named point, or `[part, x, y, z]` of a part. */
+/** The point a trace follows: a named point, `[part, x, y, z]` of a part, or numbers alone. */
 function traced(at, tracer) {
   if (typeof tracer === 'string') return place(at[tracer]);
+  if (typeof tracer[0] === 'number') return place(tracer);
   const [part, ...p] = tracer;
   return new THREE.Vector3(...p).applyMatrix4(pose(at[part]));
 }

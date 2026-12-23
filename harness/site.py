@@ -9,12 +9,12 @@ import html
 import json
 import os
 import shutil
-import tomllib
 
 from formula import numbers
+from freeform import clamped
 from highlight import highlight, loc
 from markdown import render
-from suite import CATEGORIES, ROOT, cases, solvers, source
+from suite import CATEGORIES, ROOT, cases, flags, refusal, solvers, source
 
 SITE = os.path.join(ROOT, "site")
 REPO = "https://github.com/bmander/gcsbench"
@@ -51,15 +51,6 @@ def page(path, title, body):
 {body}
 </body></html>
 """)
-
-
-def flags(solver, name):
-    """What a solver's workarounds.toml or elegance.toml says, by case id."""
-    path = os.path.join(ROOT, "solvers", solver["name"], f"{name}.toml")
-    if not os.path.exists(path):
-        return {}
-    with open(path, "rb") as f:
-        return tomllib.load(f)
 
 
 def load():
@@ -171,6 +162,10 @@ def scene(case, listed):
 
     # a circle's radius that the case sends, and the solver need not say
     given = [r for _, r in case.meta.get("draw", {}).get("circles", []) if r in case.sends]
+    shapes = {name: {"poles": None if names else table["poles"], "weights": table.get("weights"),
+                     "degrees": table.get("degrees") or [table["degree"]],
+                     "knots": knots(table), "on": table.get("on")}
+              for name, (table, names) in case.shapes.items() if not table.get("hidden")}
 
     def radii(s):
         return {r: [case.sent(s)[r]] for r in given}
@@ -179,7 +174,9 @@ def scene(case, listed):
         return {k: [float(f"{x:.8g}") for x in numbers(v)] for k, v in case.answer(s).items()} | radii(s)
     start = {k: numbers(v) for k, v in case.start.items()} | radii(0)
     answers = [{**start, **true(k / frames)} for k in range(1, frames + 1)]
-    out = {"task": case.task, "size": case.size, "near": case.near, "start": start,
+    out = {"shapes": shapes, "moving": [case.shapes_at(case.read(at), k / max(frames, 1))
+                                        for k, at in enumerate([start, *answers])],
+           "task": case.task, "size": case.size, "near": case.near, "start": start,
            "truth": [start, *answers], "draw": case.meta.get("draw", {}),
            "parts": case.meta.get("parts", {}), "pointer": case.pointer,
            "sent": [case.sent(k / frames) for k in range(1, frames + 1)] if case.sends else [],
@@ -189,9 +186,18 @@ def scene(case, listed):
         out["solvers"][s["name"]] = {
             "title": s["title"], "outcome": r["outcome"],
             "frames": [] if diagnosed or r["outcome"] == "refused" else [
-                f | {"at": f["at"] | radii(k / frames)} if "at" in f else f
+                f | {"at": f["at"] | radii(k / frames),
+                     "moving": case.shapes_at(case.read(f["at"]), k / frames)} if "at" in f else f
                 for k, f in enumerate(r["frames"], 1)]}
     return out
+
+
+def knots(table):
+    """The knots of a shape as the viewer reads them, a list for each way it runs."""
+    if "degree" in table:
+        return [table.get("knots") or clamped(table["degree"], len(table["poles"]))]
+    counts = len(table["poles"]), len(table["poles"][0])
+    return table.get("knots") or [clamped(d, n) for d, n in zip(table["degrees"], counts)]
 
 
 def diagnosis_text(d):
@@ -227,7 +233,7 @@ def case_page(case, listed, before, after):
         r = result(s, case)
         path = source(s, case)
         full = os.path.join(ROOT, path)
-        written = os.path.exists(full) and case.category not in s.get("refuses", {})
+        written = os.path.exists(full) and not refusal(s, case)
         code = open(full, encoding="utf-8").read() if written else ""
         far = [f["stray"] for f in r["frames"] if "stray" in f]
         miss = [f["miss"] for f in r["frames"] if "miss" in f]

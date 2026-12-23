@@ -3,6 +3,7 @@ mod arm_stretched_dragged;
 mod belt_edited;
 mod chain_curled_edited;
 mod coin_between_three;
+mod ellipse_in_a_corner;
 mod four_bar;
 mod four_bar_counted;
 mod four_bar_nearly_folding;
@@ -32,6 +33,7 @@ pub fn case(id: &str) -> Option<Case> {
         "plane/belt-edited" => Case::Solve(belt_edited::state),
         "plane/chain-curled-edited" => Case::Solve(chain_curled_edited::state),
         "plane/coin-between-three" => Case::Solve(coin_between_three::state),
+        "plane/ellipse-in-a-corner" => Case::Solve(ellipse_in_a_corner::state),
         "plane/four-bar" => Case::Solve(four_bar::state),
         "plane/four-bar-counted" => Case::Diagnose(four_bar_counted::state),
         "plane/four-bar-nearly-folding" => Case::Solve(four_bar_nearly_folding::state),

@@ -7,6 +7,33 @@ export const distance = (p1_id, p2_id, distance) =>
   ({ id: `|${p1_id}${p2_id}|`, type: "p2p_distance", p1_id, p2_id, distance });
 export const param = (name, value) => ({ type: "param", name, value });
 
+/** A number the solver finds, starting from `value`. */
+export const unknown = (name, value) => ({ type: "param", name, value, free: true });
+export const circle = (id, c_id, radius) => [
+  { id, type: "circle", c_id, radius },
+  { id: `${id} radius`, type: "circle_radius", c_id: id, radius },
+];
+
+/** A held NURBS curve. `knots` are written as a case writes them, repeated. */
+export const held_curve = (id, poles, weights, degree = 3,
+  knots = [...Array(degree + 1).fill(0), ...Array(degree + 1).fill(1)]) => {
+  const own = [...new Set(knots)];
+  return [
+    ...poles.map((p, i) => fixed(`${id}${i}`, p)),
+    { id, type: "bspline", pole_ids: poles.map((_, i) => `${id}${i}`), weights, degree, periodic: false,
+      knots: own, mult: own.map((k) => knots.filter((l) => l === k).length) },
+  ];
+};
+
+/** `p` on the curve and on the circle, which touch there; `angle` is 0 where they run the same way. */
+export const touch = (curve, circle, p_id, at, angle) => [
+  unknown(`${p_id} place`, at),
+  { id: `${p_id} on curve`, type: "point_on_bspline", p_id, b_id: curve, pointparam: `${p_id} place` },
+  { id: `${p_id} on circle`, type: "point_on_circle", p_id, c_id: circle },
+  { id: `${p_id} touches`, type: "angle_via_point_and_param", crv1_id: curve, crv2_id: circle, p_id,
+    cparam: `${p_id} place`, angle },
+];
+
 /** An arc about `center`, anticlockwise from one line's end to the next one's start, meeting both without
  * a kink. It starts where `at` puts those points. */
 export const arc = (at, center, start, end, radius, before, after) => {

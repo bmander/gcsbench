@@ -1,4 +1,4 @@
-# gcsbench specification, version 0.1
+# gcsbench specification, version 0.2
 
 gcsbench compares geometric constraint solvers, and is built like
 [brep-bench](https://github.com/bmander/brep-bench). Each **case** describes a figure in plain words:
@@ -20,6 +20,8 @@ way.
 - **A solver never sees what comes next.** A motion is sent one frame at a time.
 - **A refusal ranks above a wrong answer.** A solver that says "I cannot" is more useful than one
   that reports success and is wrong. A case with no implementation yet is *missing*, which is neither.
+- **A case nobody passes is a target.** Cases come from [the list of what a dream solver can
+  do](docs/dream.md), not from what the solvers here can.
 - **The same rules for every solver.** They change only by a versioned edit to this file.
 
 ## Categories and tasks
@@ -28,8 +30,8 @@ A case is in one of three categories, by what it is made of:
 
 | category | made of |
 |---|---|
-| `plane` | points, lines and circles in a plane |
-| `space` | points, lines and planes in space, with no solid bodies |
+| `plane` | points, lines, circles, ellipses and NURBS curves in a plane |
+| `space` | points, lines, planes, NURBS curves and surfaces, and simple surfaces such as a sphere, in space, with no solid bodies |
 | `assembly` | rigid parts, each a frame, held together by mates and joints |
 
 and asks one of five things:
@@ -56,14 +58,15 @@ The text says everything an implementer needs: the header is the harness's.
 | `sends` | the numbers a solver is sent each frame |
 | `drag` | what the pointer pulls, in a `drag`: a point, or a part and a point of it, `["head", 6, 0, -2]` |
 | `exact`, `tex` | where the answer comes from, in words and in LaTeX |
-| `holds` | the conditions, each `left = right` |
+| `holds` | the conditions, each `left = right`, or `left >= right` for a limit |
 | `[repeat]` | `i = 20`: every entry with braces is written out for `i` from 0 to 19, `P{2*i+1}` worked out; neighbors with braces go round together |
 | `[start]` | where everything stands before the first frame, by formulas as in `[answer]`; the answer at `s = 0` if unsaid |
 | `[let]` | names for the formulas below, worked out in order |
 | `[answer]` | where each thing stands |
 | `[diagnosis]` | `freedoms`, `redundant`, `conflict`: those of them that are graded |
+| `[shapes]` | NURBS curves and surfaces, one table each: below |
 | `[parts]` | the shapes a part is drawn as: `box = [x0, y0, z0, x1, y1, z1]`, `cylinder = [ax, ay, az, bx, by, bz, r]`, in its own frame |
-| `[draw]` | what the page draws besides: `lines`, `circles`, `trace`, `floor` |
+| `[draw]` | what the page draws besides: `lines`, `circles`, `balls`, `trace`, `floor`, and `still`, a list of the `cylinder`, `cone` and `ring` that do not move |
 
 Coordinates are right-handed, with z up in space. Lengths have no unit. Angles in text are in degrees
 where marked and otherwise in radians; every angle sent is in radians.
@@ -71,6 +74,16 @@ where marked and otherwise in radians; every angle sent is in radians.
 A thing is a list of numbers: one is a **number** (a radius), two a **point in the plane**, three a
 **point in space**, and seven a **part**: where its origin stands, and the unit quaternion
 (w, x, y, z) that turns it. A quaternion and its negative are the same.
+
+### Curves and surfaces
+
+`[shapes.NAME]` is a NURBS curve, with a `degree` and a list of `poles`, or a surface, with `degrees`
+and rows of poles, `poles[i][j]`. `weights` are all 1 if unsaid, and `knots`, written out with their
+repeats, are clamped and evenly spaced. A pole is numbers, or a formula of the things the case
+names, so a curve may be what is to be found. `on = "part"` puts the poles in that part's frame, and
+`hidden = true` keeps the shape off the page.
+
+The case's text gives the same numbers, so that an implementer needs nothing from the header.
 
 ### Formulas
 
@@ -89,6 +102,13 @@ names in `[let]`, and the things the case names. It has the arithmetic of Python
 | `summit(A, B, C, a, b, c)` | the point `a`, `b` and `c` from three points in space, on the side from which they run anticlockwise |
 | `meet(A, B, C, D)` | where the lines $AB$ and $CD$ of the plane cross |
 | `turn(V, axis, a)` | a vector turned about an axis |
+| `into(part, P)` | a point in space, as the part's frame has it |
+| `turn90(V)` | a direction in the plane, turned a quarter anticlockwise |
+| `curve(C, t)`, `patch(S, u, v)` | the point of a curve or a surface at its parameters |
+| `nearest(shape, P)` | the point of a curve or a surface nearest to `P` |
+| `tangent(C, P)`, `binormal(C, P)`, `normal(S, P)` | unit directions, where the shape is nearest to `P` |
+| `curvature(C, P)`, `curvatures(S, P)` | there: a curve's, positive in the plane where it bends to the left; a surface's two principal ones |
+| `span(C, P, Q)` | the length along a curve from where it is nearest to `P` to where it is nearest to `Q` |
 | `rad`, `deg`, `sqrt`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `hypot`, `abs`, `min`, `max`, `pi` | |
 
 ### When an answer is clear
@@ -103,7 +123,8 @@ A case is graded on its configuration only where a careful reader would agree on
   things could give way to the pointer, the answer names only what does not depend on which.
 
 A drag that takes the pointer out of reach is not graded on where the point stops: solvers differ, and
-none is wrong.
+none is wrong. The exception is a limit the case states, `>=`, that leaves one plain nearest place: there
+the figure waits at the limit until the pointer comes back.
 
 ## An implementation
 
@@ -122,8 +143,8 @@ cases: they are set in the runner, not in an implementation.
 
 Both are read by people and neither changes the grade.
 
-A solver that has no way to state a case is *refused*, with the reason. A whole category may be
-refused in `solvers.json`.
+A solver that has no way to state a case is *refused*, with the reason in its `refuses.toml`. A whole
+category may be refused in `solvers.json`.
 
 ## A runner
 
@@ -171,7 +192,8 @@ Each frame is graded, and a case has the outcome of its worst frame. Best first:
 | `missing` | not implemented yet |
 
 - **A condition holds** where its two sides agree to `1e-6`, a length being taken over the case's
-  `size`. Conditions on directions alone are pure numbers, and are not scaled.
+  `size`. Conditions on directions alone are pure numbers, and are not scaled. A curvature is one over a
+  length, and is multiplied by the `size`. A limit holds where it is missed by no more than that.
 - **A configuration is the answer** where everything it names is within `1e-3` of the case's `size`
   of where the answer puts it: a pixel on a screen a thousand wide. For a part it is the farthest
   corner that counts. In a `drag` it is `1e-2`, because a pointer is a wish: many solvers meet it by

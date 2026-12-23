@@ -21,11 +21,15 @@ use std::io::BufRead;
 use std::time::Instant;
 
 /// What the pointer pulls, in the cases that have one.
-const DRAGGED: [(&str, &str); 8] =
+const DRAGGED: [(&str, &str); 10] =
     [("plane/two-bar-arm-dragged", "T"), ("plane/rounded-rectangle-dragged", "M"),
      ("plane/arm-stretched-dragged", "T"), ("plane/trammel-dragged", "T"),
+     ("plane/rod-against-a-stop-dragged", "P"), ("space/rod-over-hills-dragged", "P"),
      ("space/rod-on-two-wires-dragged", "P"), ("assembly/sarrus-dragged", "grip of top"),
      ("assembly/lamp-dragged", "bulb of head"), ("assembly/scissor-lift-dragged", "grip of platform")];
+
+/// The cases a hand would drag in looking straight down, as at a map.
+const FROM_ABOVE: [&str; 1] = ["space/rod-over-hills-dragged"];
 
 /// The cases that ask what is wrong with a sketch, not where it stands.
 const DIAGNOSED: [&str; 11] =
@@ -81,6 +85,7 @@ struct Drawing {
     drag: Option<Held>,
     solved: bool,
     pulled: Option<&'static str>,
+    eye: (f64, f64),
 }
 
 impl Drawing {
@@ -103,7 +108,8 @@ impl Drawing {
                 sketch.params[*x as usize].value = at;
             }
         }
-        Ok(Drawing { source: source.to_string(), made, sketch, drag: None, solved: false, pulled })
+        Ok(Drawing { source: source.to_string(), made, sketch, drag: None, solved: false, pulled,
+                     eye: if FROM_ABOVE.contains(&case) { (-FRAC_PI_2, FRAC_PI_2) } else { (-FRAC_PI_2, 0.0) } })
     }
 
     fn frame(&mut self, numbers: &Map<String, Value>) -> Result<(), String> {
@@ -151,24 +157,32 @@ impl Drawing {
     }
 
     /// The pointer at (`x`, `y`) of the drawing's plane, or in space where it has a `z`: a point in
-    /// space is dragged across the picture an eye sees, here one looking along y with z up.  That
+    /// space is dragged across the picture an eye sees, one looking along y with z up, or down from above.  That
     /// drag is over the whole sketch: `PlanDrag::seen`, over the part of it the point can move,
     /// leaves out joints between points fixed in moving frames, and takes the parts asunder.  Its
     /// method and its weight are the core's other method and a heavier pull than its own of 1: by
     /// those, a mechanism that is almost straight trails far behind the pointer.
     fn pull(&mut self, name: &str, x: f64, y: f64, z: Option<f64>) -> Result<(), String> {
         let sk = &mut self.sketch;
+        let eye = self.eye;
+        let (right, up) = gcs_core::space::eye(eye.0, eye.1);
+        let seen = |p: [f64; 3]| [right, up].map(|a| (0..3).map(|k| a[k] * p[k]).sum::<f64>());
         if self.drag.is_none() {
             let name = name.split(' ').next().unwrap();
             let tip = self.made.map.entity_path(sk, name).ok_or("nothing to drag")?.i();
-            let eye = (-FRAC_PI_2, 0.0);
             self.drag = Some(match z {
-                Some(z) => Held::Space(Drag::seen(sk, tip, x, z, eye, Method::Lm, 100.0, vec![], 0.05)),
+                Some(z) => {
+                    let [h, v] = seen([x, y, z]);
+                    Held::Space(Drag::seen(sk, tip, h, v, eye, Method::Lm, 100.0, vec![], 0.05))
+                }
                 None => Held::Plane(PlanDrag::new(sk, tip, x, y, None, 0.02)),
             });
         }
         let r = match self.drag.as_mut().unwrap() {
-            Held::Space(d) => d.move_to(sk, x, z.expect("pz")),
+            Held::Space(d) => {
+                let [h, v] = seen([x, y, z.expect("pz")]);
+                d.move_to(sk, h, v)
+            }
             Held::Plane(d) => d.move_to(sk, None, x, y),
         };
         if r.success { Ok(()) } else { Err(r.message) }

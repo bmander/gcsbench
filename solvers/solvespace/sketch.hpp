@@ -92,12 +92,11 @@ struct Sketch {
 struct Implementation {
     void (*draw)(Sketch &) = nullptr;
     bool diagnoses = false;
-    std::string refuses;
 };
 std::map<std::string, Implementation> &implementations();
 
 struct Case {
     Case(const std::string &id, void (*draw)(Sketch &), bool diagnoses = false) {
-        implementations()[id] = {draw, diagnoses, ""};
+        implementations()[id] = {draw, diagnoses};
     }
 };

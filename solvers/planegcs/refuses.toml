@@ -1,0 +1,5 @@
+# The cases this solver has no way to state, and why (SPEC.md, "An implementation").
+"plane/cable-lengthened" = "it has the length of an arc, and not of a NURBS curve"
+"plane/circle-of-curvature" = "it has tangency to a NURBS curve, and no constraint on curvature"
+"plane/road-blend" = "it has tangency to a NURBS curve, and no constraint on curvature"
+"plane/rod-against-a-stop-dragged" = "its dimensions are equalities: it has no limits"

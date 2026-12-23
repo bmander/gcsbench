@@ -1,0 +1,2 @@
+# The cases this solver has no way to state, and why (SPEC.md, "An implementation").
+"space/bead-along-a-wire" = "it measures the length of a whole curve, not of the stretch up to a point, and only in a plane"

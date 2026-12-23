@@ -7,27 +7,8 @@ is a `Pose`, an origin and a unit quaternion. Everything else is a float."""
 import ast
 import math
 
-
-class Vec(tuple):
-    """A point or a direction: numbers that add, subtract and scale."""
-    __slots__ = ()
-
-    def __add__(self, other):
-        return Vec(a + b for a, b in zip(self, other, strict=True))
-
-    def __sub__(self, other):
-        return Vec(a - b for a, b in zip(self, other, strict=True))
-
-    def __mul__(self, k):
-        return Vec(a * float(k) for a in self)
-
-    __rmul__ = __mul__
-
-    def __truediv__(self, k):
-        return Vec(a / k for a in self)
-
-    def __neg__(self):
-        return Vec(-a for a in self)
+import freeform
+from vectors import Vec, cross, dot, length, unit
 
 
 class Pose:
@@ -51,26 +32,18 @@ class Pose:
         """The point `p` of the part, as it stands in space."""
         return self.origin + self.along(p)
 
+    def into(self, p):
+        """The point `p` of space, as the part has it."""
+        w, *axis = self.turn
+        return Pose((0, 0, 0), (w, *(-a for a in axis))).along(p - self.origin)
+
     def numbers(self):
         return [*self.origin, *self.turn]
 
 
-def cross(a, b):
-    if len(a) == 2:
-        return a[0] * b[1] - a[1] * b[0]
-    return Vec((a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]))
-
-
-def dot(a, b):
-    return sum(x * y for x, y in zip(a, b, strict=True))
-
-
-def length(a):
-    return math.sqrt(dot(a, a))
-
-
-def unit(a):
-    return a / length(a)
+def whole(v):
+    """What a formula gives as three numbers or as one point."""
+    return v[0] if len(v) == 1 else v
 
 
 def dist(a, b):
@@ -153,7 +126,9 @@ FUNCTIONS = {
     "x": lambda p: p[0], "y": lambda p: p[1], "z": lambda p: p[2],
     "dot": dot, "cross": cross, "len": length, "unit": unit, "dist": dist, "angle": angle,
     "off": off, "apex": apex, "summit": summit, "meet": meet, "turn": turn, "frame": frame,
-    "at": lambda part, *p: part.at(p), "along": lambda part, *v: part.along(v),
+    "at": lambda part, *p: part.at(whole(p)), "along": lambda part, *v: part.along(whole(v)),
+    "turn90": lambda v: Vec((-v[1], v[0])),
+    "into": lambda part, p: part.into(p), **freeform.FUNCTIONS,
 }
 NODES = (ast.Expression, ast.BinOp, ast.UnaryOp, ast.Call, ast.Name, ast.Load, ast.Constant,
          ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Mod, ast.Pow, ast.USub, ast.UAdd, ast.List,

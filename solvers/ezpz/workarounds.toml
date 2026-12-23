@@ -1,2 +1,3 @@
 "plane/rounded-rectangle-dragged" = "no tangent for an arc: the radius to each of its ends is square to the side there"
 "plane/belt-edited" = "no tangent for an arc: the radius to each of its ends is square to the run there"
+"plane/ellipse-in-a-corner" = "no ellipse: its foci, the feet of the squares from them to the sides, and one focus's mirror images"
