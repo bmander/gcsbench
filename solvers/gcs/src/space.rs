@@ -15,6 +15,7 @@ pub struct Space {
     pointer: Option<(SpacePointRef, Option<gcs::space3d::SpaceDrag>)>,
     counted: bool,
     begun: bool,
+    solutions: bool,
     origin: Option<SpacePointRef>,
 }
 
@@ -208,17 +209,37 @@ impl Space {
     pub fn count(&mut self) {
         self.counted = true;
     }
+
+    /// It asks how many solutions there are.
+    pub fn count_solutions(&mut self) {
+        self.solutions = true;
+    }
 }
 
 pub fn stated(start: Start, state: fn(&mut Space)) -> Box<dyn Model> {
     let mut space = Space { sk: SpaceSketch::new(), start, named: vec![], given: vec![], pointer: None, counted: false, begun: false,
-        origin: None };
+        solutions: false, origin: None };
     state(&mut space);
     Box::new(space)
 }
 
 impl Model for Space {
     fn answer(&mut self, numbers: &Numbers) -> Value {
+        if self.solutions {
+            // one is where it stands, once it is solved; two that read alike are one
+            self.sk.solve();
+            let mut there = self.sk.clone();
+            let mut seen: Vec<Vec<f64>> = vec![];
+            for other in std::iter::once(self.sk.params_snapshot())
+                .chain(self.sk.alternatives(1000, 1000).into_iter().map(|a| a.params)) {
+                there.set_params(other);
+                let at: Vec<f64> = self.named.iter().flat_map(|(_, read)| read(&there)).collect();
+                if seen.iter().all(|s| s.iter().zip(&at).any(|(a, b)| (a - b).abs() > 1.0e-6)) {
+                    seen.push(at);
+                }
+            }
+            return json!({"status": "ok", "solutions": seen.len()});
+        }
         if self.counted {
             let said = self.sk.diagnose();
             return counted(said.dof, &said.redundant, &said.conflicting, !self.sk.conflicts().is_empty());

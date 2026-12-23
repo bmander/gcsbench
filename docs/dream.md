@@ -42,10 +42,10 @@ dash means that none of the sources says it in so many words.
 | asked | says so | cases |
 |---|---|---|
 | points, lines and planes; distance and angle | D-Cubed [1] | [tetrahedron-from-edges](../cases/space/tetrahedron-from-edges.md), [common-perpendicular](../cases/space/common-perpendicular.md), [line-across-four](../cases/space/line-across-four.md), [stewart-platform](../cases/space/stewart-platform.md), [mast-of-tetrahedra](../cases/space/mast-of-tetrahedra.md) |
-| spheres, cylinders, cones and tori, tangent to one another | D-Cubed [1] | [ball-among-four](../cases/space/ball-among-four.md) |
+| spheres, cylinders, cones and tori, tangent to one another | D-Cubed [1] | [ball-among-four](../cases/space/ball-among-four.md), [string-wound-round-a-pipe](../cases/space/string-wound-round-a-pipe.md) |
 | spline curves, and lengths along them | D-Cubed [1] | [bead-along-a-wire](../cases/space/bead-along-a-wire.md) |
 | spline surfaces | D-Cubed [1] | [line-touching-a-surface](../cases/space/line-touching-a-surface.md), [plane-touching-a-surface](../cases/space/plane-touching-a-surface.md), [ball-over-hills](../cases/space/ball-over-hills.md), [rod-over-hills-dragged](../cases/space/rod-over-hills-dragged.md) |
-| swept and general parametric surfaces | D-Cubed [1] | [plane-on-a-bent-pipe](../cases/space/plane-on-a-bent-pipe.md) |
+| swept and general parametric surfaces | D-Cubed [1] | [plane-on-a-bent-pipe](../cases/space/plane-on-a-bent-pipe.md), [pipe-turned-until-it-touches](../cases/space/pipe-turned-until-it-touches.md) |
 | dragging in space | – | [rod-on-two-wires-dragged](../cases/space/rod-on-two-wires-dragged.md) |
 | limits | D-Cubed [1] (bounded dimensions) | [crane-trolley-dragged](../cases/assembly/crane-trolley-dragged.md) |
 | accuracy far from the origin | D-Cubed [10] | [mast-on-the-survey-grid](../cases/space/mast-on-the-survey-grid.md) |
@@ -58,7 +58,7 @@ dash means that none of the sources says it in so many words.
 | mechanisms, driven | D-Cubed [1] | [slider-crank](../cases/assembly/slider-crank.md), [universal-joint](../cases/assembly/universal-joint.md), [delta-robot](../cases/assembly/delta-robot.md), [telescope-near-zenith](../cases/assembly/telescope-near-zenith.md) |
 | parts dragged | – | [lamp-dragged](../cases/assembly/lamp-dragged.md), [sarrus-dragged](../cases/assembly/sarrus-dragged.md), [scissor-lift-dragged](../cases/assembly/scissor-lift-dragged.md) |
 | cams | C3D [2] | [barrel-cam](../cases/assembly/barrel-cam.md), [roller-on-a-tangent-cam](../cases/plane/roller-on-a-tangent-cam.md) |
-| gears, rack and pinion, screws | C3D [2] (gears and rack) | [planetary-gears](../cases/assembly/planetary-gears.md), [screw-jack](../cases/assembly/screw-jack.md) |
+| gears, rack and pinion, screws | C3D [2] (gears and rack) | [planetary-gears](../cases/assembly/planetary-gears.md), [screw-jack](../cases/assembly/screw-jack.md), [differential](../cases/assembly/differential.md) |
 | patterns of parts | C3D [2] | [iris](../cases/assembly/iris.md) |
 | parts that touch, slide and part again | D-Cubed's AEM [1] | [blocks-pushed-dragged](../cases/assembly/blocks-pushed-dragged.md) |
 
@@ -75,7 +75,7 @@ None of the sources below mentions these. That is not proof that no solver does 
 | a freeform part held square to a tool along a path | five axes that must stay on one branch | [five-axis-mill](../cases/assembly/five-axis-mill.md) |
 | a mechanism that moves though counting says it cannot | the constraints depend on one another at every pose | [turning-squares](../cases/plane/turning-squares.md), [bennett-linkage](../cases/assembly/bennett-linkage.md), [kaleidocycle](../cases/assembly/kaleidocycle.md), [sarrus-dragged](../cases/assembly/sarrus-dragged.md), [sixteen-bars-moving](../cases/plane/sixteen-bars-moving.md), [sheet-folded-by-miura](../cases/assembly/sheet-folded-by-miura.md) |
 | motion past a near-singular pose | two branches almost meet | [four-bar-nearly-folding](../cases/plane/four-bar-nearly-folding.md), [tripod-nearly-flat](../cases/space/tripod-nearly-flat.md), [kaleidocycle](../cases/assembly/kaleidocycle.md), [arm-past-its-wrist](../cases/assembly/arm-past-its-wrist.md) |
-| dragging against a limit | the answer is the nearest place allowed, not a failure | [rod-against-a-stop-dragged](../cases/plane/rod-against-a-stop-dragged.md), [crane-trolley-dragged](../cases/assembly/crane-trolley-dragged.md) |
+| dragging against a limit | the answer is the nearest place allowed, not a failure | [rod-against-a-stop-dragged](../cases/plane/rod-against-a-stop-dragged.md), [crane-trolley-dragged](../cases/assembly/crane-trolley-dragged.md), [coin-dragged-past-two-posts](../cases/plane/coin-dragged-past-two-posts.md) |
 | a theorem seen as redundant, not as conflict | rounding makes the two look alike | [pappus-counted](../cases/plane/pappus-counted.md), [square-braced-counted](../cases/plane/square-braced-counted.md) |
 | the least or greatest curvature of a surface given at a point | second derivatives in two directions | [largest-cutter](../cases/space/largest-cutter.md) |
 | a developable strip between two curves | one tangent plane along each ruling | [ruling-of-a-developable](../cases/space/ruling-of-a-developable.md) |
@@ -86,10 +86,13 @@ None of the sources below mentions these. That is not proof that no solver does 
 | a dimension at the most it can be | two solutions meet there, and the equations are singular | [prism-with-struts-at-their-longest](../cases/space/prism-with-struts-at-their-longest.md) |
 | what gives a little told from what moves | counting to first order cannot tell them apart | [shaky-icosahedron-counted](../cases/space/shaky-icosahedron-counted.md) |
 | a large frame from a rough start | over a hundred distances, all bound up together | [ball-of-struts](../cases/space/ball-of-struts.md) |
-| contact that passes from one face to the next | which face is touched changes as it moves | [roller-on-a-tangent-cam](../cases/plane/roller-on-a-tangent-cam.md) |
-| a joint that takes hold and lets go | what is constrained changes as it moves | [geneva-wheel](../cases/assembly/geneva-wheel.md) |
-| volume or a center of mass as a dimension | an integral over the whole figure | [plate-balanced-on-a-pin](../cases/plane/plate-balanced-on-a-pin.md), [barge-with-a-moving-load](../cases/plane/barge-with-a-moving-load.md) |
-| every solution, or proof that there is none | a local solver finds one | [coins-touching-three-counted](../cases/plane/coins-touching-three-counted.md), [triangle-that-cannot-be](../cases/plane/triangle-that-cannot-be.md) |
+| contact that passes from one face to the next | which face is touched changes as it moves | [roller-on-a-tangent-cam](../cases/plane/roller-on-a-tangent-cam.md), [pencil-rolled-across-a-desk](../cases/assembly/pencil-rolled-across-a-desk.md), [water-in-a-tilted-glass](../cases/plane/water-in-a-tilted-glass.md) |
+| a joint that takes hold and lets go | what is constrained changes as it moves | [geneva-wheel](../cases/assembly/geneva-wheel.md), [ratchet](../cases/assembly/ratchet.md) |
+| volume or a center of mass as a dimension | an integral over the whole figure | [plate-balanced-on-a-pin](../cases/plane/plate-balanced-on-a-pin.md), [barge-with-a-moving-load](../cases/plane/barge-with-a-moving-load.md), [water-in-a-tilted-glass](../cases/plane/water-in-a-tilted-glass.md), [water-in-a-box-tilted-two-ways](../cases/assembly/water-in-a-box-tilted-two-ways.md) |
+| every solution, or proof that there is none | a local solver finds one | [coins-touching-three-counted](../cases/plane/coins-touching-three-counted.md), [triangle-that-cannot-be](../cases/plane/triangle-that-cannot-be.md), [triangles-joined-by-three-rods-counted](../cases/plane/triangles-joined-by-three-rods-counted.md), [lines-touching-four-spheres-counted](../cases/space/lines-touching-four-spheres-counted.md), [platform-on-six-legs-counted](../cases/assembly/platform-on-six-legs-counted.md) |
+| the least or the greatest of something | no equation is given: the solver must find where nothing gets better | [hanging-chain](../cases/plane/hanging-chain.md), [longest-ladder-round-a-corner](../cases/plane/longest-ladder-round-a-corner.md), [twelve-points-as-far-apart-as-can-be](../cases/space/twelve-points-as-far-apart-as-can-be.md) |
+| where a part stands because of where it has been | the same numbers have many answers, and only the way there tells which | [ratchet](../cases/assembly/ratchet.md), [ball-rolled-round-a-square](../cases/assembly/ball-rolled-round-a-square.md), [string-wound-round-a-pipe](../cases/space/string-wound-round-a-pipe.md) |
+| a closed body folded up from flat | thirty edges must meet, and a dozen parts turn a long way at once | [dodecahedron-folded-from-its-net](../cases/assembly/dodecahedron-folded-from-its-net.md) |
 
 ## Sources
 

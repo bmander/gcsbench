@@ -8,3 +8,6 @@
 "plane/profile-of-a-given-area" = "it has no area"
 "plane/coins-touching-three-counted" = "it finds one solution, near where it starts, and does not count them"
 "plane/barge-with-a-moving-load" = "it has no area and no center of mass"
+"plane/triangles-joined-by-three-rods-counted" = "it finds one solution, near where it starts, and does not count them"
+"plane/coin-dragged-past-two-posts" = "its dimensions are equalities: it has no limits"
+"plane/water-in-a-tilted-glass" = "it has no area"
