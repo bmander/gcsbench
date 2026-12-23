@@ -45,7 +45,7 @@ const DIAGNOSED: [&str; 13] =
 fn main() {
     let asked = std::env::args().nth(1).unwrap_or_default();
     if asked == "--version" {
-        return println!("geomsolver a7476d0293f9");
+        return println!("geomsolver 3a6394449ed7");
     }
     let path = format!("{}/cases/{}.sv", env!("CARGO_MANIFEST_DIR"), asked.replace('-', "_"));
     let Ok(source) = std::fs::read_to_string(&path) else {

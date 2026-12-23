@@ -4,13 +4,13 @@ version = 4
 
 [[package]]
 name = "cad-kernel"
-version = "0.42.1"
-source = "git+https://github.com/bmander/geomsolver?rev=a7476d0293f9165296109498e655bad5ca87bdb9#a7476d0293f9165296109498e655bad5ca87bdb9"
+version = "0.42.2"
+source = "git+https://github.com/bmander/geomsolver?rev=3a6394449ed7d603c2af28a39ca63e4c009d7189#3a6394449ed7d603c2af28a39ca63e4c009d7189"
 
 [[package]]
 name = "gcs-core"
 version = "0.1.0"
-source = "git+https://github.com/bmander/geomsolver?rev=a7476d0293f9165296109498e655bad5ca87bdb9#a7476d0293f9165296109498e655bad5ca87bdb9"
+source = "git+https://github.com/bmander/geomsolver?rev=3a6394449ed7d603c2af28a39ca63e4c009d7189#3a6394449ed7d603c2af28a39ca63e4c009d7189"
 dependencies = [
  "gcs-solve",
 ]
@@ -18,7 +18,7 @@ dependencies = [
 [[package]]
 name = "gcs-solve"
 version = "0.1.0"
-source = "git+https://github.com/bmander/geomsolver?rev=a7476d0293f9165296109498e655bad5ca87bdb9#a7476d0293f9165296109498e655bad5ca87bdb9"
+source = "git+https://github.com/bmander/geomsolver?rev=3a6394449ed7d603c2af28a39ca63e4c009d7189#3a6394449ed7d603c2af28a39ca63e4c009d7189"
 dependencies = [
  "cad-kernel",
 ]
