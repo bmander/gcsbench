@@ -228,6 +228,7 @@ function figure(at, ghost, moving) {
   const tone = ghost ? '--muted' : '--accent';
   const [width, opacity] = ghost ? [5, 0.3] : [2.5, 1];
   for (const [a, b] of scene.draw.lines ?? []) polyline([traced(at, a), traced(at, b)], tone, width, opacity);
+  if (scene.draw.water) surface(at, tone, width, opacity);
   for (const [c, r] of scene.draw.circles ?? []) {
     const o = traced(at, c);
     const wide = radiusOf(at, r, c);
@@ -267,6 +268,22 @@ function solid(name, v, colour, ghost) {
   }
   part.applyMatrix4(pose(v));
   drawn.add(part);
+}
+
+/** The surface of the water in a box that stands on its own origin, up to the height a case names. On each of the three
+ * faces that meet there it runs from the edge along one axis, or what that edge leads to, to the edge along another. */
+function surface(at, tone, width, opacity) {
+  const [box, ...rest] = scene.draw.water, level = at[rest.pop()][0], frame = pose(at[box]);
+  const edges = rest.map((long, i) => new THREE.Vector3().setComponent(i, long));
+  const rise = edges.map((edge) => edge.clone().transformDirection(frame).z * edge.length());
+  const share = (left, k) => Math.min(1, Math.max(0, left / rise[k]));
+  const corner = ([i, j, k]) => new THREE.Vector3().addScaledVector(edges[i], share(level, i))
+    .addScaledVector(edges[j], share(level - rise[i], j)).addScaledVector(edges[k], share(level - rise[i] - rise[j], k)).applyMatrix4(frame);
+  const ring = [[0, 1, 2], [1, 0, 2], [1, 2, 0], [2, 1, 0], [2, 0, 1], [0, 2, 1], [0, 1, 2]].map(corner);
+  polyline(ring, tone, width, opacity);
+  const geometry = new THREE.BufferGeometry().setFromPoints([1, 2, 3, 4].flatMap((i) => [ring[0], ring[i], ring[i + 1]]));
+  drawn.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color: ink(tone), side: THREE.DoubleSide, transparent: true,
+    opacity: 0.2, depthWrite: false })));
 }
 
 /** The body of one entry of [parts] or of `still` (SPEC.md, "A case"). */

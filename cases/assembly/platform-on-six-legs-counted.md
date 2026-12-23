@@ -12,8 +12,10 @@ solutions = 16
 platform = "frame([-15, -35, 30], turn([1, 0, 0], [0, 0, 1], 0.5), turn([0, 1, 0], [0, 0, 1], 0.5))"
 
 [parts]
-platform = [{ sheet = [18, 13, 23, 19, -23, 11, -23, 11] }, { sheet = [-23, 11, -11, -35, 29, -12, 18, 13] }]
+platform = [{ sheet = [23, 19, -23, 11, -11, -35, 29, -12] }]
 
+[draw]
+lines = [[[50, 1, -2], ["platform", 18, 13, -5]], [[47, 16, -1], ["platform", 23, 19, -5]], [[-41, 26, -2], ["platform", 23, 19, 0]], [[-50, -1, -3], ["platform", -23, 11, 6]], [[11, -53, 2], ["platform", -11, -35, 5]], [[52, -4, -1], ["platform", 29, -12, -8]]]
 +++
 
 A rigid **platform** stands on six straight legs, as in a flight simulator. Each leg runs from a foot, which is held, to a joint on the platform, and is free to

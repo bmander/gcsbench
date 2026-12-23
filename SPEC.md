@@ -66,7 +66,7 @@ The text says everything an implementer needs: the header is the harness's.
 | `[diagnosis]` | `freedoms`, `redundant`, `conflict`, `solutions`: those of them that are graded. `conflict` is true wherever the conditions cannot all hold, though no count of them shows it |
 | `[shapes]` | NURBS curves and surfaces, one table each: below |
 | `[parts]` | the shapes a part is drawn as: `box = [x0, y0, z0, x1, y1, z1]`, `cylinder = [ax, ay, az, bx, by, bz, r]`, or `sheet = [x0, y0, x1, y1, x2, y2, x3, y3]`, a flat facet, in its own frame |
-| `[draw]` | what the page draws besides: `lines` between things the case names, or places written out, which may use a number that is sent; `circles`, `balls`, `trace`, `floor`, and `still`, a list of the `cylinder`, `cone` and `ring` that do not move. The radius of a circle or a ball is a number, or the name of one, or of a point it goes through. `about` is the place the page draws from, for a figure far from the origin |
+| `[draw]` | what the page draws besides: `lines` between things the case names, or places written out, which may use a number that is sent; `circles`, `balls`, `trace`, `floor`, `water`, the surface in a box of three sizes that stands on its own origin, at a height the case names, and `still`, a list of the `cylinder`, `cone` and `ring` that do not move. The radius of a circle or a ball is a number, or the name of one, or of a point it goes through. `about` is the place the page draws from, for a figure far from the origin |
 
 Coordinates are right-handed, with z up in space. Lengths have no unit. Angles in text are in degrees
 where marked and otherwise in radians; every angle sent is in radians.
