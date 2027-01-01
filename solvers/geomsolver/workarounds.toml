@@ -4,6 +4,7 @@
 "assembly/sarrus-dragged" = "dragged over the whole sketch, as the lamp is"
 "assembly/kaleidocycle" = "the angle is a number solved again at each frame, as in Bennett's linkage"
 "space/ball-over-hills" = "no NURBS surface: the surface is traced by a point whose place is written out from the poles, the blending functions held in points"
+"space/ruled-sheet-tangent-driven" = "the revolved wall is a trace of the meridian spline rotated about its axis"
 "space/rod-over-hills-dragged" = "no NURBS surface: the surface is traced by a point whose place is written out from the poles, the blending functions held in points"
 "space/line-touching-a-surface" = "no NURBS surface: the surface is traced by a point whose place is written out from the poles"
 "space/plane-touching-a-surface" = "no NURBS surface: the surface is traced by a point whose place is written out from the poles"
@@ -28,3 +29,5 @@
 "space/string-wound-round-a-pipe" = "no curve of least length on a surface: the string is drawn from above, and unrolled as a straight line"
 "space/pipe-turned-until-it-touches" = "a spline is a cubic: each middle, a quadratic, is raised to one"
 "assembly/differential" = "it rolls circles, but not on an axis that is itself turning: the half axles' angles are written out from the spider's"
+"space/ball-off-equator-in-a-revolved-channel" = "the revolved wall is a trace of the meridian spline rotated about its axis"
+"space/curved-trim-loop-on-a-revolved-wall" = "the revolved wall is traced and the loop is represented by its curve poles"
